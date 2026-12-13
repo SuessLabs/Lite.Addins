@@ -319,8 +319,10 @@ namespace Lite.Addins.Setup
 
       if (string.IsNullOrEmpty (providerId))
         providerId = "MonoAddins";
+
       if (_providersList.TryGetValue (providerId, out var addinRepositoryProvider))
         return addinRepositoryProvider;
+
       throw new KeyNotFoundException (providerId);
     }
 
@@ -334,21 +336,13 @@ namespace Lite.Addins.Setup
       _providersList.Remove (providerId);
     }
 
-    /// <summary>
-    /// Gets a list of add-ins which depend on an add-in
-    /// </summary>
-    /// <param name="id">
-    /// Full identifier of an add-in.
-    /// </param>
-    /// <param name="recursive">
-    /// When set to True, dependencies will be gathered recursivelly
-    /// </param>
-    /// <returns>
-    /// List of dependent add-ins.
-    /// </returns>
+    /// <summary>Gets a list of add-ins which depend on an add-in.</summary>
+    /// <param name="id">Full identifier of an add-in.</param>
+    /// <param name="recursive">When set to True, dependencies will be gathered recursivelly.</param>
+    /// <returns>List of dependent add-ins.</returns>
     /// <remarks>
-    /// This methods returns a list of add-ins which have the add-in identified by 'id' as a direct
-    /// (or indirect if recursive=True) dependency.
+    ///   This methods returns a list of add-ins which have the add-in identified by 'id' as a direct
+    ///   (or indirect if recursive=True) dependency.
     /// </remarks>
     public Addin [] GetDependentAddins (string id, bool recursive)
     {
