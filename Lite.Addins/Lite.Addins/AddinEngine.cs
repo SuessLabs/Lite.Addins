@@ -29,16 +29,14 @@
 //
 
 using System;
-using System.Linq;
-using System.Xml;
 using System.Collections;
-using System.Reflection;
-
-using Lite.Addins.Description;
-using Lite.Addins.Database;
-using Lite.Addins.Localization;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
+using System.Reflection;
+using Lite.Addins.Database;
+using Lite.Addins.Description;
+using Lite.Addins.Localization;
 
 namespace Lite.Addins;
 
