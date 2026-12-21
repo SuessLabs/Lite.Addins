@@ -32,40 +32,54 @@ using System.Threading.Tasks;
 
 namespace Lite.Addins.Setup
 {
-  abstract class DownloadFileRequest : IDisposable
+  internal abstract class DownloadFileRequest : IDisposable
   {
-    public abstract void Dispose ();
     public abstract int ContentLength { get; }
+
     public abstract Stream Stream { get; }
 
-    public static Task<DownloadFileRequest> DownloadFile (string url, bool noCache)
+    public static Task<DownloadFileRequest> DownloadFile(string url, bool noCache)
     {
       if (HttpClientProvider.HasCustomCreation || !WebRequestHelper.HasCustomRequestHandler)
-        return HttpClientDownloadFileRequest.Create (url, noCache);
+        return HttpClientDownloadFileRequest.Create(url, noCache);
 
-      return WebRequestDownloadFileRequest.Create (url, noCache);
+      return WebRequestDownloadFileRequest.Create(url, noCache);
     }
+
+    public abstract void Dispose();
   }
 
-  class HttpClientDownloadFileRequest : DownloadFileRequest
+  internal class HttpClientDownloadFileRequest : DownloadFileRequest
   {
-    HttpClient _client;
-    HttpResponseMessage _response;
-    Stream _stream;
+    private HttpClient _client;
+    private HttpResponseMessage _response;
+    private Stream _stream;
 
-    public static Task<DownloadFileRequest> Create (string url, bool noCache)
+    public override int ContentLength
+    {
+      get { return (int)_response.Content.Headers.ContentLength; }
+    }
+
+    public override Stream Stream
+    {
+      get { return _stream; }
+    }
+
+    public static Task<DownloadFileRequest> Create(string url, bool noCache)
     {
       // Use Task.Run to avoid hanging the UI thread when waiting for the GetAsync method to return
       // with the response for an .mpack file download.
-      return Task.Run<DownloadFileRequest> (async () => {
-        var client = HttpClientProvider.CreateHttpClient (url);
+      return Task.Run<DownloadFileRequest>(async () =>
+      {
+        var client = HttpClientProvider.CreateHttpClient(url);
         if (noCache)
-          client.DefaultRequestHeaders.Add ("Pragma", "no-cache");
+          client.DefaultRequestHeaders.Add("Pragma", "no-cache");
 
-        var response = await client.GetAsync (url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait (false);
-        var stream = await response.Content.ReadAsStreamAsync ().ConfigureAwait (false);
+        var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+        var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
 
-        return new HttpClientDownloadFileRequest {
+        return new HttpClientDownloadFileRequest
+        {
           _client = client,
           _response = response,
           _stream = stream
@@ -73,57 +87,53 @@ namespace Lite.Addins.Setup
       });
     }
 
-    public override int ContentLength {
-      get { return (int)_response.Content.Headers.ContentLength; }
-    }
-
-    public override Stream Stream {
-      get { return _stream; }
-    }
-
-    public override void Dispose ()
+    public override void Dispose()
     {
-      _stream?.Dispose ();
-      _response?.Dispose ();
-      _client.Dispose ();
+      _stream?.Dispose();
+      _response?.Dispose();
+      _client.Dispose();
     }
   }
 
-  class WebRequestDownloadFileRequest : DownloadFileRequest
+  internal class WebRequestDownloadFileRequest : DownloadFileRequest
   {
-    WebResponse _response;
-    Stream _stream;
+    private WebResponse _response;
+    private Stream _stream;
 
-    public static Task<DownloadFileRequest> Create (string url, bool noCache)
+    public override int ContentLength
     {
-      var response = WebRequestHelper.GetResponse (
-        () => (HttpWebRequest)WebRequest.Create (url),
-        r => {
-          if (noCache)
-            r.Headers ["Pragma"] = "no-cache";
-        }
-      );
-
-      var request = new WebRequestDownloadFileRequest {
-        _response = response,
-        _stream = response.GetResponseStream ()
-      };
-
-      return Task.FromResult<DownloadFileRequest> (request);
-    }
-
-    public override int ContentLength {
       get { return (int)_response.ContentLength; }
     }
 
-    public override Stream Stream {
+    public override Stream Stream
+    {
       get { return _stream; }
     }
 
-    public override void Dispose ()
+    public static Task<DownloadFileRequest> Create(string url, bool noCache)
     {
-      _stream?.Dispose ();
-      _response.Dispose ();
+      var response = WebRequestHelper.GetResponse(
+        () => (HttpWebRequest)WebRequest.Create(url),
+        r =>
+        {
+          if (noCache)
+            r.Headers["Pragma"] = "no-cache";
+        }
+      );
+
+      var request = new WebRequestDownloadFileRequest
+      {
+        _response = response,
+        _stream = response.GetResponseStream()
+      };
+
+      return Task.FromResult<DownloadFileRequest>(request);
+    }
+
+    public override void Dispose()
+    {
+      _stream?.Dispose();
+      _response.Dispose();
     }
   }
 }

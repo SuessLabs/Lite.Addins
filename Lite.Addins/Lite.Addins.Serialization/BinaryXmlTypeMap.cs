@@ -2,8 +2,10 @@
 // BinaryXmlTypeMap.cs
 //
 // Author:
+//   Damian Suess
 //   Lluis Sanchez Gual
 //
+// Copyright (C) 2026 Xeno Innovations, Inc (https://www.xenoinnovations.com)
 // Copyright (C) 2007 Novell, Inc (http://www.novell.com)
 //
 // Permission is hereby granted, free of charge, to any person obtaining
@@ -26,52 +28,50 @@
 // WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //
 
-
 using System;
 using System.Collections;
 
-namespace Lite.Addins.Serialization
+namespace Lite.Addins.Serialization;
+
+internal class BinaryXmlTypeMap
 {
-  internal class BinaryXmlTypeMap
+  private Hashtable _names = [];
+  private Hashtable _types = [];
+
+  public BinaryXmlTypeMap()
   {
-    Hashtable _types = new Hashtable ();
-    Hashtable _names = new Hashtable ();
+  }
 
-    public BinaryXmlTypeMap ()
-    {
-    }
+  public BinaryXmlTypeMap(params Type[] types)
+  {
+    foreach (Type t in types)
+      RegisterType(t);
+  }
 
-    public BinaryXmlTypeMap (params Type[] types)
-    {
-      foreach (Type t in types)
-        RegisterType (t);
-    }
+  public IBinaryXmlElement CreateObject(string typeName)
+  {
+    Type t = (Type)_types[typeName];
+    if (t == null)
+      return null;
 
-    public void RegisterType (Type type)
-    {
-      RegisterType (type, type.Name);
-    }
+    return (IBinaryXmlElement)Activator.CreateInstance(t, true);
+  }
 
-    public void RegisterType (Type type, string name)
-    {
-      _names [type] = name;
-      _types [name] =  type;
-    }
+  public string GetTypeName(object ob)
+  {
+    string s = (string)_names[ob.GetType()]
+      ?? throw new InvalidOperationException("Type not registered: " + ob.GetType());
+    return s;
+  }
 
-    public string GetTypeName (object ob)
-    {
-      string s = (string) _names [ob.GetType ()];
-      if (s == null)
-        throw new InvalidOperationException ("Type not registered: " + ob.GetType ());
-      return s;
-    }
+  public void RegisterType(Type type)
+  {
+    RegisterType(type, type.Name);
+  }
 
-    public IBinaryXmlElement CreateObject (string typeName)
-    {
-      Type t = (Type) _types [typeName];
-      if (t == null)
-        return null;
-      return (IBinaryXmlElement) Activator.CreateInstance (t,true);
-    }
+  public void RegisterType(Type type, string name)
+  {
+    _names[type] = name;
+    _types[name] = type;
   }
 }
