@@ -1,11 +1,11 @@
 <Project>
   <Import Project="PackageLicensing.props" />
   <PropertyGroup>
-    <PackageVersion>1.4.2-alpha.4</PackageVersion>
-    <Authors>Microsoft</Authors>
-    <Owners>microsoft, xamarin</Owners>
+    <PackageVersion>1.5.0</PackageVersion>
+    <Authors>Xeno Innovations, Inc.</Authors>
+    <Owners>Xeno Innovations, Suess Labs</Owners>
     <PackageProjectUrl>https://github.com/SuessLabs/Lite.Addins</PackageProjectUrl>
-    <Copyright>© Microsoft Corporation. All rights reserved.</Copyright>
+    <Copyright>© Xeno Innovations, Inc. All rights reserved.</Copyright>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
   </PropertyGroup>
 </Project>
