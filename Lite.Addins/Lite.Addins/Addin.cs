@@ -29,14 +29,10 @@
 //
 
 using System;
-using System.Collections;
 using System.IO;
-using System.Xml;
-using System.Xml.Serialization;
-using System.Collections.Specialized;
-using Lite.Addins.Description;
-using Lite.Addins.Database;
 using System.Linq;
+using Lite.Addins.Database;
+using Lite.Addins.Description;
 
 namespace Lite.Addins;
 
@@ -69,6 +65,7 @@ public class Addin
     {
       if (_sourceFile == null && _addin == null)
         LoadAddinInfo();
+
       return _sourceFile;
     }
   }
@@ -80,23 +77,18 @@ public class Addin
     {
       var addinDescription = (AddinDescription)_desc?.Target;
       if (addinDescription != null)
-      {
         return addinDescription;
-      }
-
+    
       var configFile = _database.GetDescriptionPath(_domain, _id);
-
       _database.ReadAddinDescription(new ConsoleProgressStatus(true), configFile, out addinDescription);
 
       if (addinDescription == null)
       {
         try
         {
+          // The file is corrupted. Remove it.
           if (File.Exists(configFile))
-          {
-            // The file is corrupted. Remove it.
             File.Delete(configFile);
-          }
         }
         catch
         {
@@ -106,7 +98,7 @@ public class Addin
         throw new InvalidOperationException("Could not read add-in description");
       }
 
-      if (_addin == null)
+      if (_addin is null)
       {
         _addin = AddinInfo.ReadFromDescription(addinDescription);
         _sourceFile = addinDescription.AddinFile;
@@ -115,21 +107,20 @@ public class Addin
       SetIsUserAddin(addinDescription);
       if (!_isUserAddin.Value)
         addinDescription.Flags |= AddinFlags.CantUninstall;
+
       _desc = new WeakReference(addinDescription);
       return addinDescription;
     }
   }
 
-  /// <summary>
-  /// Gets or sets the enabled status of the add-in.
-  /// </summary>
+  /// <summary>Gets or sets the enabled status of the add-in.</summary>
   /// <remarks>
-  /// This property can be used to enable or disable an add-in.
-  /// The enabled status of an add-in is stored in the add-in registry,
-  /// so when an add-in is disabled, it will be disabled for all applications
-  /// sharing the same registry.
-  /// When an add-in is enabled or disabled, the extension points currently loaded
-  /// in memory will be properly updated to include or exclude extensions from the add-in.
+  ///   This property can be used to enable or disable an add-in.
+  ///   The enabled status of an add-in is stored in the add-in registry,
+  ///   so when an add-in is disabled, it will be disabled for all applications
+  ///   sharing the same registry.
+  ///   When an add-in is enabled or disabled, the extension points currently loaded
+  ///   in memory will be properly updated to include or exclude extensions from the add-in.
   /// </remarks>
   public bool Enabled
   {
@@ -137,6 +128,7 @@ public class Addin
     {
       if (!IsLatestVersion)
         return false;
+
       return AddinInfo.IsRoot ? true : _database.IsAddinEnabled(Description.Domain, AddinInfo.Id, true);
     }
     set
@@ -245,6 +237,7 @@ public class Addin
       {
         if (a2[n].Length != 0)
           return 1;
+
         continue;
       }
 
@@ -292,6 +285,7 @@ public class Addin
 
   /// <summary>Given a full add-in identifier, returns the namespace and name of the add-in (it removes the version number).</summary>
   /// <param name='addinId'>Add-in identifier.</param>
+  /// <returns>The namespace and name of the add-in.</returns>
   public static string GetIdName(string addinId)
   {
     int i = addinId.IndexOf(',');
@@ -381,6 +375,13 @@ public class Addin
     }
   }
 
+  /// <summary>Sets whether the add-in is installed under the default add-ins folder.</summary>
+  /// <remarks>
+  ///   Determines the value by comparing the full path of the add-in file with the default add-ins
+  ///   folder path after ensuring the folder path ends with a directory separator.
+  /// </remarks>
+  /// <param name="adesc">The add-in description that provides the add-in file path to evaluate. If <paramref name="adesc"/> is
+  /// <see langword="null"/>, the add-in is treated as not user-installed.</param>
   private void SetIsUserAddin(AddinDescription adesc)
   {
     string installPath = _database.Registry.DefaultAddinsFolder;
