@@ -46,7 +46,4 @@
         <Private>True</Private>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Mono.Cecil" IncludeAssets="runtime" />
-  </ItemGroup>
 </Project>
