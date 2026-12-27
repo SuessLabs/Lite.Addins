@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\Package.props" />
   <Import Project="..\TargetFrameworks.props" />
-  <Import Project="..\Version.props" />
   <PropertyGroup>
     <ProjectGuid>{42D1CE65-A14B-4218-B787-58AD7AA68513}</ProjectGuid>
     <OutputType>Library</OutputType>
@@ -37,7 +37,7 @@
     <DebugSymbols>true</DebugSymbols>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+    <PackageReference Include="Mono.Cecil" />
     <ProjectReference Include="..\Lite.Addins\Lite.Addins.csproj" />
   </ItemGroup>
 </Project>

@@ -32,7 +32,7 @@
     <DebugSymbols>true</DebugSymbols>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="GtkSharp" Version="3.24.24.95" />
+    <PackageReference Include="GtkSharp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Lite.Addins\Lite.Addins.csproj">

@@ -32,6 +32,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj" />
     <ProjectReference Include="..\..\..\Lite.Addins\Lite.Addins.csproj" />
-    <PackageReference Include="GtkSharp" Version="3.24.24.95" />
+    <PackageReference Include="GtkSharp" />
   </ItemGroup>
 </Project>

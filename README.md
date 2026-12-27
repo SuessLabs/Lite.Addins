@@ -78,7 +78,7 @@ Copy the add-in DLL beside the host executable and run the host. It prints
 
 ## Building
 
-With the .NET 10 SDK installed, run `./build.ps1` from PowerShell
+With the .NET 11 SDK installed, run `./build.ps1` from PowerShell
 to build in Release mode, run the unit tests, and creates local NuGet
 packages in the repository's `publish/` folder. Direct `dotnet pack` commands
 use the same folder by default.
