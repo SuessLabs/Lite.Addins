@@ -74,12 +74,12 @@ public class HelloCommand : ICommand
 ```
 
 Copy the add-in DLL beside the host executable and run the host. It prints
-`Hello World!`. See [Samples/HelloWorld](Samples/HelloWorld) for both projects.
+`Hello World!`. See [examples/HelloWorld](examples/HelloWorld) for both projects.
 
 ## Building
 
 With the .NET 11 SDK installed, run `./build.ps1` from PowerShell or
-`build.bat` on Windows. Both build `Lite.Addins.slnx` and the sample solutions
+`build.bat` on Windows. Both build `Lite.Addins.slnx` and the example solutions
 in Release mode, run the unit tests, and create local NuGet packages in
 `publish/`. Direct `dotnet pack` commands use the same folder by default.
 

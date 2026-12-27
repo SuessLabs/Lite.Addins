@@ -116,7 +116,7 @@ packages
 /.vs
 
 # Generated stuff
-/mautil/mautil
+/source/mautil/mautil
 /lite-addins.spec
 
 # Mac stuff
@@ -124,6 +124,8 @@ packages
 
 # Autotools stuff
 Makefile
+!/examples/Makefile
+!/examples/*/Makefile
 Makefile.in
 /aclocal.m4
 /autom4te.cache

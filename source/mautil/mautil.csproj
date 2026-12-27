@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="..\Package.props" />
-  <Import Project="..\TargetFrameworks.props" />
+  <Import Project="..\..\Package.props" />
+  <Import Project="..\..\TargetFrameworks.props" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
@@ -23,7 +23,7 @@
     <DebugSymbols>True</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
-    <OutputPath>..\bin\</OutputPath>
+    <OutputPath>..\..\bin\</OutputPath>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <CheckForOverflowUnderflow>True</CheckForOverflowUnderflow>
@@ -32,7 +32,7 @@
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
     <Optimize>True</Optimize>
-    <OutputPath>..\bin\</OutputPath>
+    <OutputPath>..\..\bin\</OutputPath>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <CheckForOverflowUnderflow>True</CheckForOverflowUnderflow>
@@ -40,9 +40,9 @@
     <Commandlineparameters>rb /home/lluis/work/monodevelop/main/build/AddIns/NUnit</Commandlineparameters>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\source\Lite.Addins\Lite.Addins.csproj" />
-    <ProjectReference Include="..\source\Lite.Addins.Setup\Lite.Addins.Setup.csproj" />
-    <ProjectReference Include="..\source\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj">
+    <ProjectReference Include="..\Lite.Addins\Lite.Addins.csproj" />
+    <ProjectReference Include="..\Lite.Addins.Setup\Lite.Addins.Setup.csproj" />
+    <ProjectReference Include="..\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj">
         <Private>True</Private>
     </ProjectReference>
   </ItemGroup>

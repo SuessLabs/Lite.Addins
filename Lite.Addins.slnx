@@ -25,8 +25,8 @@
     <Project Path="source/Lite.Addins.MSBuild/Lite.Addins.MSBuild.csproj" />
     <Project Path="source/Lite.Addins.Setup/Lite.Addins.Setup.csproj" />
     <Project Path="source/Lite.Addins/Lite.Addins.csproj" />
+    <Project Path="source/mautil/mautil.csproj" />
   </Folder>
-  <Project Path="mautil/mautil.csproj" />
   <Properties Name="MonoDevelopProperties">
     <Property Name="        $0.ChangeLogPolicy" Value="$5" />
     <Property Name="        $0.CSharpFormattingPolicy" Value="$7" />
