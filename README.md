@@ -30,7 +30,7 @@ dotnet add package Lite.Addins.CecilReflector
 
 * `Lite.Addins.Setup` manages add-in packages and repositories.
 * `Lite.Addins.Gui` and `Lite.Addins.GuiGtk3` provide GTK interfaces.
-* `Lite.Addins.UtilTool` provides the `mautil` command. Install it with
+* `Lite.Addins.UtilTool` provides the `addin-util` command. Install it with
   `dotnet tool install --global Lite.Addins.UtilTool`.
 
 ## Create an extension point and an add-in

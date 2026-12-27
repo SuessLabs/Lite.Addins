@@ -51,7 +51,7 @@
     <Project Path="source/Lite.Addins.MSBuild/Lite.Addins.MSBuild.csproj" />
     <Project Path="source/Lite.Addins.Setup/Lite.Addins.Setup.csproj" />
     <Project Path="source/Lite.Addins/Lite.Addins.csproj" />
-    <Project Path="source/mautil/mautil.csproj" />
+    <Project Path="source/addin-util/addin-util.csproj" />
   </Folder>
   <Properties Name="MonoDevelopProperties">
     <Property Name="        $0.ChangeLogPolicy" Value="$5" />

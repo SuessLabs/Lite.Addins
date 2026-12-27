@@ -4,15 +4,18 @@ using System.Diagnostics;
 using Lite.Addins;
 using Lite.Addins.Setup;
 
-namespace mautil
+namespace Lite.Addins.UtilTool
 {
   class MainClass
   {
     public static int Main(string[] args)
     {
-      if (args.Length == 0 || args [0] == "--help" || args [0] == "help") {
+      if (args.Length > 0 && args [0] == "--help")
+        args [0] = "help";
+
+      if (args.Length == 0 || args [0] == "help") {
         Console.WriteLine ("Lite.Addins Setup Utility");
-        Console.WriteLine ("Usage: mautil [options] <command> [arguments]");
+        Console.WriteLine ("Usage: addin-util [options] <command> [arguments]");
         Console.WriteLine ();
         Console.WriteLine ("Options:");
         Console.WriteLine ("  --path (-p)        Specify the startup path of the application");

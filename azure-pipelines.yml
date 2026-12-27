@@ -150,7 +150,7 @@ extends:
             PackageName: 'Lite.Addins'
             BuildDropPath: '$(build.artifactstagingdirectory)/sbom'
             ManifestDirPath: '$(build.sourcesdirectory)'
-            AdditionalComponentDetectorArgs: '--DirectoryExclusionList **/tests/**;**/examples/**;**/source/mautil/**'
+            AdditionalComponentDetectorArgs: '--DirectoryExclusionList **/tests/**;**/examples/**;**/source/addin-util/**'
           displayName: 'Generating SBOM'
 
         - task: 1ES.PublishPipelineArtifact@1

@@ -48,7 +48,7 @@ namespace Lite.Addins;
 /// A registry can be configured to look for add-ins in several directories. However, add-ins
 /// copied to those directories won't be detected until an explicit add-in scan is requested.
 /// The registry can be updated by an application by calling Registry.Update(), or by a user by
-/// running the 'mautil' add-in setup tool.
+/// running the 'addin-util' add-in setup tool.
 ///
 /// The registry has information about the location of every add-in and a timestamp of the last
 /// check, so the Update method will only scan new or modified add-ins. An application can

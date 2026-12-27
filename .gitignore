@@ -116,7 +116,7 @@ packages
 /.vs
 
 # Generated stuff
-/source/mautil/mautil
+/source/addin-util/addin-util
 /lite-addins.spec
 
 # Mac stuff
