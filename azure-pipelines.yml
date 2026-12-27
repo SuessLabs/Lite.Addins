@@ -64,15 +64,22 @@ extends:
               SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 
         - task: UseDotNet@2
-          displayName: 'Install .NET 10'
+          displayName: 'Install .NET 10 test runtime'
+          inputs:
+            packageType: 'runtime'
+            version: '10.x'
+
+        - task: UseDotNet@2
+          displayName: 'Install .NET SDK from global.json'
           inputs:
             packageType: 'sdk'
             useGlobalJson: true
 
         - task: DotNetCoreCLI@2
-          displayName: 'Build solution Lite.Addins.sln'
+          displayName: 'Build solution Lite.Addins.slnx'
           inputs:
             command: build
+            projects: Lite.Addins.slnx
             arguments: '/p:Configuration=$(BuildConfiguration)'
 
         - task: DotNetCoreCLI@2
@@ -80,7 +87,7 @@ extends:
           inputs:
             command: custom
             custom: pack
-            projects: Lite.Addins.sln
+            projects: Lite.Addins.slnx
             arguments: '/p:Configuration=$(BuildConfiguration)'
             nobuild: true
             workingDirectory: $(Build.SourcesDirectory)
@@ -89,7 +96,7 @@ extends:
           displayName: Test
           inputs:
             command: 'test'
-            workingDirectory: '$(Build.SourcesDirectory)/Test/UnitTests'
+            workingDirectory: '$(Build.SourcesDirectory)/tests/UnitTests'
 
         - task: CodeQL3000Finalize@0
 
@@ -143,7 +150,7 @@ extends:
             PackageName: 'Lite.Addins'
             BuildDropPath: '$(build.artifactstagingdirectory)/sbom'
             ManifestDirPath: '$(build.sourcesdirectory)'
-            AdditionalComponentDetectorArgs: '--DirectoryExclusionList **/Test/**;**/Samples/**;**/mautil/**'
+            AdditionalComponentDetectorArgs: '--DirectoryExclusionList **/tests/**;**/examples/**;**/source/addin-util/**'
           displayName: 'Generating SBOM'
 
         - task: 1ES.PublishPipelineArtifact@1

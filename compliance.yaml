@@ -41,17 +41,18 @@ jobs:
       version: '3.1.413'
 
   - task: UseDotNet@2
-    displayName: 'Install .NET 6'
+    displayName: 'Install .NET SDK from global.json'
     inputs:
       packageType: 'sdk'
-      version: '6.0.100'
+      useGlobalJson: true
 
   - task: CodeQL3000Init@0
 
   - task: DotNetCoreCLI@2
-    displayName: 'Build solution Lite.Addins.sln'
+    displayName: 'Build solution Lite.Addins.slnx'
     inputs:
       command: build
+      projects: Lite.Addins.slnx
       arguments: '/p:Configuration=$(BuildConfiguration)'
 
   - task: CodeQL3000Finalize@0

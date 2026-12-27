@@ -30,8 +30,19 @@ dotnet add package Lite.Addins.CecilReflector
 
 * `Lite.Addins.Setup` manages add-in packages and repositories.
 * `Lite.Addins.Gui` and `Lite.Addins.GuiGtk3` provide GTK interfaces.
-* `Lite.Addins.UtilTool` provides the `mautil` command. Install it with
-  `dotnet tool install --global Lite.Addins.UtilTool`.
+
+## Manage add-ins with `addin-util`
+
+`addin-util` is a .NET command-line tool for packaging, installing and listing
+add-ins. After running `build.ps1`, try it on the HelloWorld example from the repository root.
+
+```powershell
+dotnet tool install --global Lite.Addins.UtilTool --source ./publish
+addin-util --help
+addin-util pack ./examples/HelloWorld/bin/HelloWorldAddin.dll
+```
+
+See the [wiki guide to packaging, installing and listing add-ins](https://github.com/SuessLabs/Lite.Addins/wiki/Creating-and-Managing-Add-in-Packages).
 
 ## Create an extension point and an add-in
 
@@ -74,22 +85,23 @@ public class HelloCommand : ICommand
 ```
 
 Copy the add-in DLL beside the host executable and run the host. It prints
-`Hello World!`. See [Samples/HelloWorld](Samples/HelloWorld) for both projects.
+`Hello World!`. See [examples/HelloWorld](examples/HelloWorld) for both projects.
 
 ## Building
 
-With the .NET 11 SDK installed, run `./build.ps1` from PowerShell
-to build in Release mode, run the unit tests, and creates local NuGet
-packages in the repository's `publish/` folder. Direct `dotnet pack` commands
-use the same folder by default.
+With the .NET 11 SDK installed, run `./build.ps1` from PowerShell or
+`build.bat` on Windows. These will build the `Lite.Addins.slnx` in Release mode, run
+the unit tests, and create local NuGet packages in `publish/`.
 
-Use `-PackageVersion 1.5.0.2` to override the version for one run or
-`-Configuration Debug` for a debug build.
+### Build Parameters
 
-To build and test just the main solution, run these commands.
+* Use `-PackageVersion 1.5.0.2` to override the version for one run
+* Use `-Configuration Debug` for a debug build.
 
-* Run `dotnet build Lite.Addins.sln`.
-* Run the tests with `dotnet test Test/UnitTests/UnitTests.csproj --no-build` after building the solution
+To build and test without creating packages, run these commands.
+
+* Run `dotnet build Lite.Addins.slnx`.
+* Run the tests with `dotnet test tests/UnitTests/UnitTests.csproj --no-build` after building the solution
   * Also builds the add-ins used by the tests.
 
 Both GUI projects use [GtkSharp 3](https://github.com/gtksharp/gtksharp) and require the native GTK 3 runtime when launched; (_not, [GLibSharp's](https://github.com/glibsharp/gtksharp)_).

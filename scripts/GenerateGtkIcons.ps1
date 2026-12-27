@@ -43,8 +43,8 @@ function Draw-Badge($graphics, $pen, $fill, [string] $symbol, [float] $x, [float
 }
 
 $root = Split-Path -Parent $PSScriptRoot
-$gui = Join-Path $root 'Lite.Addins.Gui/icons'
-$gtk3 = Join-Path $root 'Lite.Addins.GuiGtk3/icons'
+$gui = Join-Path $root 'source/Lite.Addins.Gui/icons'
+$gtk3 = Join-Path $root 'source/Lite.Addins.GuiGtk3/icons'
 foreach ($file in Get-ChildItem -LiteralPath $gui -Filter '*.png' -File) {
   $name = $file.BaseName
   if ($name -notmatch '^(?<kind>[a-z-]+?)(?:[-_](?<size>\d+))?(?<theme>~dark)?(?<selection>~sel)?(?<scale>@2x)?$') {

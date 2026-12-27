@@ -1,30 +1,58 @@
 <Solution>
-  <Folder Name="/Test/">
-    <Project Path="Test/CommandExtension/CommandExtension.csproj" />
-    <Project Path="Test/FileContentExtension/FileContentExtension.csproj" />
-    <Project Path="Test/FileExtender/FileExtender.csproj" />
-    <Project Path="Test/GuiTester/GuiTester.csproj" />
-    <Project Path="Test/HelloWorldExtension/HelloWorldExtension.csproj" />
-    <Project Path="Test/SystemInfoExtension/SystemInfoExtension.csproj" />
-    <Project Path="Test/UnitTests/UnitTests.csproj" />
+  <Folder Name="/examples/" />
+  <Folder Name="/examples/HelloWorld/">
+    <Project Path="examples/HelloWorld/HelloWorld/HelloWorld.csproj" />
+    <Project Path="examples/HelloWorld/HelloWorldAddin/HelloWorldAddin.csproj" />
   </Folder>
-  <Folder Name="/Test/MultiAssemblyAddin/">
-    <Project Path="Test/MultiAssemblyAddin/MultiAssemblyAddin.csproj" />
-    <Project Path="Test/MultiAssemblyAddin/OptionalModule/OptionalModule.csproj" />
-    <Project Path="Test/MultiAssemblyAddin/SecondAssembly/SecondAssembly.csproj" />
+  <Folder Name="/examples/HelloWorldWithManifest/">
+    <Project Path="examples/HelloWorldWithManifest/HelloWorld/HelloWorld.csproj" />
+    <Project Path="examples/HelloWorldWithManifest/HelloWorldAddin/HelloWorldAddin.csproj" />
+  </Folder>
+  <Folder Name="/examples/TextEditor/">
+    <Project Path="examples/TextEditor/TextEditor.CompilerService.CSharp/TextEditor.CompilerService.CSharp.csproj" />
+    <Project Path="examples/TextEditor/TextEditor.CompilerService/TextEditor.CompilerService.csproj" />
+    <Project Path="examples/TextEditor/TextEditor.Xml/TextEditor.Xml.csproj" />
+    <Project Path="examples/TextEditor/TextEditor/TextEditor.csproj" />
+    <Project Path="examples/TextEditor/TextEditorLib/TextEditorLib.csproj" />
+  </Folder>
+  <Folder Name="/examples/TextEditorSWF/">
+    <Project Path="examples/TextEditorSWF/DateAddin/DateAddin.csproj" />
+    <Project Path="examples/TextEditorSWF/SnippetsAddin/SnippetsAddin.csproj" />
+    <Project Path="examples/TextEditorSWF/TextEditorSWF/TextEditorSWF.csproj" />
+  </Folder>
+  <Folder Name="/examples/WriterService/">
+    <Project Path="examples/WriterService/WriterService.SampleExtender/WriterService.SampleExtender.csproj" />
+    <Project Path="examples/WriterService/WriterService/WriterService.csproj" />
+    <Project Path="examples/WriterService/WriterServiceHost/WriterServiceHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CommandExtension/CommandExtension.csproj" />
+    <Project Path="tests/FileContentExtension/FileContentExtension.csproj" />
+    <Project Path="tests/FileExtender/FileExtender.csproj" />
+    <Project Path="tests/GuiTester/GuiTester.csproj" />
+    <Project Path="tests/HelloWorldExtension/HelloWorldExtension.csproj" />
+    <Project Path="tests/SystemInfoExtension/SystemInfoExtension.csproj" />
+    <Project Path="tests/UnitTests/UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/MultiAssemblyAddin/">
+    <Project Path="tests/MultiAssemblyAddin/MultiAssemblyAddin.csproj" />
+    <Project Path="tests/MultiAssemblyAddin/OptionalModule/OptionalModule.csproj" />
+    <Project Path="tests/MultiAssemblyAddin/SecondAssembly/SecondAssembly.csproj" />
   </Folder>
   <Project Path="docs/docs.mdproj" Type="9344bdbb-3e7f-41fc-a0dd-8665d75ee146">
     <BuildType Project="?" />
     <Platform Project="?" />
     <Build Project="false" />
   </Project>
-  <Project Path="Lite.Addins.CecilReflector/Lite.Addins.CecilReflector.csproj" />
-  <Project Path="Lite.Addins.Gui/Lite.Addins.Gui.csproj" />
-  <Project Path="Lite.Addins.GuiGtk3/Lite.Addins.GuiGtk3.csproj" />
-  <Project Path="Lite.Addins.MSBuild/Lite.Addins.MSBuild.csproj" />
-  <Project Path="Lite.Addins.Setup/Lite.Addins.Setup.csproj" />
-  <Project Path="Lite.Addins/Lite.Addins.csproj" />
-  <Project Path="mautil/mautil.csproj" />
+  <Folder Name="/source/">
+    <Project Path="source/Lite.Addins.CecilReflector/Lite.Addins.CecilReflector.csproj" />
+    <Project Path="source/Lite.Addins.Gui/Lite.Addins.Gui.csproj" />
+    <Project Path="source/Lite.Addins.GuiGtk3/Lite.Addins.GuiGtk3.csproj" />
+    <Project Path="source/Lite.Addins.MSBuild/Lite.Addins.MSBuild.csproj" />
+    <Project Path="source/Lite.Addins.Setup/Lite.Addins.Setup.csproj" />
+    <Project Path="source/Lite.Addins/Lite.Addins.csproj" />
+    <Project Path="source/addin-util/addin-util.csproj" />
+  </Folder>
   <Properties Name="MonoDevelopProperties">
     <Property Name="        $0.ChangeLogPolicy" Value="$5" />
     <Property Name="        $0.CSharpFormattingPolicy" Value="$7" />
