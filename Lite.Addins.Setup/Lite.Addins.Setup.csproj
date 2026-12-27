@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="..\TargetFrameworks.props" />
   <Import Project="..\Version.props" />
+  <Import Project="..\TargetFrameworks.props" />
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <AssemblyName>Lite.Addins.Setup</AssemblyName>
