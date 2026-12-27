@@ -22,7 +22,7 @@
     <Compile Include="ICommand.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj" />
-    <ProjectReference Include="..\..\..\Lite.Addins\Lite.Addins.csproj" />
+    <ProjectReference Include="..\..\..\source\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj" />
+    <ProjectReference Include="..\..\..\source\Lite.Addins\Lite.Addins.csproj" />
   </ItemGroup>
 </Project>

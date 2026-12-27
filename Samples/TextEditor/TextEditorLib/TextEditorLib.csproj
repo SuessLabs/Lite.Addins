@@ -19,7 +19,7 @@
     <CheckForOverflowUnderflow>True</CheckForOverflowUnderflow>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\..\..\Lite.Addins.Gui\GtkCatalog.cs" />
+    <Compile Include="..\..\..\source\Lite.Addins.Gui\GtkCatalog.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="ICommand.cs" />
     <Compile Include="gtk-gui\generated.cs" />
@@ -63,8 +63,8 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Lite.Addins.Gui\Lite.Addins.Gui.csproj" />
-    <ProjectReference Include="..\..\..\Lite.Addins\Lite.Addins.csproj" />
+    <ProjectReference Include="..\..\..\source\Lite.Addins.Gui\Lite.Addins.Gui.csproj" />
+    <ProjectReference Include="..\..\..\source\Lite.Addins\Lite.Addins.csproj" />
     <PackageReference Include="GtkSharp" />
   </ItemGroup>
 </Project>

@@ -22,13 +22,13 @@ try {
     $options += "-p:PackageVersion=$PackageVersion"
   }
 
-  Invoke-DotNetBuildStep build Lite.Addins.sln @options
+  Invoke-DotNetBuildStep build Lite.Addins.slnx @options
   foreach ($sample in Get-ChildItem -Path 'Samples/*/*.sln' -File) {
     Invoke-DotNetBuildStep build $sample.FullName @options
   }
-  Invoke-DotNetBuildStep test Test/UnitTests/UnitTests.csproj --no-build @options
+  Invoke-DotNetBuildStep test tests/UnitTests/UnitTests.csproj --no-build @options
 
-  Invoke-DotNetBuildStep pack Lite.Addins.sln --no-build @options
+  Invoke-DotNetBuildStep pack Lite.Addins.slnx --no-build @options
   Write-Host "Local packages created in $(Join-Path $PSScriptRoot 'publish')"
 }
 finally {

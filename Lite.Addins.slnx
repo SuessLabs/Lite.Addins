@@ -1,29 +1,31 @@
 <Solution>
-  <Folder Name="/Test/">
-    <Project Path="Test/CommandExtension/CommandExtension.csproj" />
-    <Project Path="Test/FileContentExtension/FileContentExtension.csproj" />
-    <Project Path="Test/FileExtender/FileExtender.csproj" />
-    <Project Path="Test/GuiTester/GuiTester.csproj" />
-    <Project Path="Test/HelloWorldExtension/HelloWorldExtension.csproj" />
-    <Project Path="Test/SystemInfoExtension/SystemInfoExtension.csproj" />
-    <Project Path="Test/UnitTests/UnitTests.csproj" />
+  <Folder Name="/tests/">
+    <Project Path="tests/CommandExtension/CommandExtension.csproj" />
+    <Project Path="tests/FileContentExtension/FileContentExtension.csproj" />
+    <Project Path="tests/FileExtender/FileExtender.csproj" />
+    <Project Path="tests/GuiTester/GuiTester.csproj" />
+    <Project Path="tests/HelloWorldExtension/HelloWorldExtension.csproj" />
+    <Project Path="tests/SystemInfoExtension/SystemInfoExtension.csproj" />
+    <Project Path="tests/UnitTests/UnitTests.csproj" />
   </Folder>
-  <Folder Name="/Test/MultiAssemblyAddin/">
-    <Project Path="Test/MultiAssemblyAddin/MultiAssemblyAddin.csproj" />
-    <Project Path="Test/MultiAssemblyAddin/OptionalModule/OptionalModule.csproj" />
-    <Project Path="Test/MultiAssemblyAddin/SecondAssembly/SecondAssembly.csproj" />
+  <Folder Name="/tests/MultiAssemblyAddin/">
+    <Project Path="tests/MultiAssemblyAddin/MultiAssemblyAddin.csproj" />
+    <Project Path="tests/MultiAssemblyAddin/OptionalModule/OptionalModule.csproj" />
+    <Project Path="tests/MultiAssemblyAddin/SecondAssembly/SecondAssembly.csproj" />
   </Folder>
   <Project Path="docs/docs.mdproj" Type="9344bdbb-3e7f-41fc-a0dd-8665d75ee146">
     <BuildType Project="?" />
     <Platform Project="?" />
     <Build Project="false" />
   </Project>
-  <Project Path="Lite.Addins.CecilReflector/Lite.Addins.CecilReflector.csproj" />
-  <Project Path="Lite.Addins.Gui/Lite.Addins.Gui.csproj" />
-  <Project Path="Lite.Addins.GuiGtk3/Lite.Addins.GuiGtk3.csproj" />
-  <Project Path="Lite.Addins.MSBuild/Lite.Addins.MSBuild.csproj" />
-  <Project Path="Lite.Addins.Setup/Lite.Addins.Setup.csproj" />
-  <Project Path="Lite.Addins/Lite.Addins.csproj" />
+  <Folder Name="/source/">
+    <Project Path="source/Lite.Addins.CecilReflector/Lite.Addins.CecilReflector.csproj" />
+    <Project Path="source/Lite.Addins.Gui/Lite.Addins.Gui.csproj" />
+    <Project Path="source/Lite.Addins.GuiGtk3/Lite.Addins.GuiGtk3.csproj" />
+    <Project Path="source/Lite.Addins.MSBuild/Lite.Addins.MSBuild.csproj" />
+    <Project Path="source/Lite.Addins.Setup/Lite.Addins.Setup.csproj" />
+    <Project Path="source/Lite.Addins/Lite.Addins.csproj" />
+  </Folder>
   <Project Path="mautil/mautil.csproj" />
   <Properties Name="MonoDevelopProperties">
     <Property Name="        $0.ChangeLogPolicy" Value="$5" />

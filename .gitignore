@@ -102,10 +102,10 @@ obj
 *policy*config
 *.pc
 *.dll
-Test/UnitTests/bin
-Test/UnitTests/obj
-Test/lib
-Test/tmp
+tests/UnitTests/bin
+tests/UnitTests/obj
+tests/lib
+tests/tmp
 packages
 
 # Ide stuff
