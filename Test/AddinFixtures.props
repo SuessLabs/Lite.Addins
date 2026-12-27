@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)UnitTests/bin/$(Configuration)/$(TargetFramework)/AddinFixtures/$(TestAddinFixtureSubdirectory)</OutputPath>
+  </PropertyGroup>
+</Project>
