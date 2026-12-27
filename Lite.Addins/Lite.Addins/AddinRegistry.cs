@@ -225,12 +225,12 @@ public class AddinRegistry : IDisposable
   {
     get
     {
-      string customDir = Environment.GetEnvironmentVariable("MONO_ADDINS_GLOBAL_REGISTRY");
+      string customDir = Environment.GetEnvironmentVariable("LITE_ADDINS_GLOBAL_REGISTRY");
       if (customDir != null && customDir.Length > 0)
         return Path.GetFullPath(Util.NormalizePath(customDir));
 
       string path = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-      path = Path.Combine(path, "mono.addins");
+      path = Path.Combine(path, "lite.addins");
       return Path.GetFullPath(path);
     }
   }
@@ -248,7 +248,7 @@ public class AddinRegistry : IDisposable
   /// <summary>Gets the global registry.</summary>
   /// <returns>The global registry.</returns>
   /// <remarks>
-  ///   The global add-in registry is created in "~/.config/mono.addins",
+  ///   The global add-in registry is created in "~/.config/lite.addins",
   ///   and it is the default registry used when none is specified.
   /// </remarks>
   public static AddinRegistry GetGlobalRegistry() => GetGlobalRegistry(null, null);
@@ -613,7 +613,7 @@ public class AddinRegistry : IDisposable
     else
       baseDir = "/etc";
 
-    var globalDir = Path.Combine(baseDir, "mono.addins");
+    var globalDir = Path.Combine(baseDir, "lite.addins");
 
     return new AddinRegistry(engine, GlobalRegistryPath, startupDirectory, null, null, globalDir);
   }

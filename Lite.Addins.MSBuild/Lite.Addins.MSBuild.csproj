@@ -9,7 +9,7 @@
     <AssemblyName>Lite.Addins.MSBuild</AssemblyName>
     <RootNamespace>Lite.Addins.MSBuild</RootNamespace>
     <SignAssembly>True</SignAssembly>
-    <AssemblyOriginatorKeyFile>..\mono-addins.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>..\lite-addins.snk</AssemblyOriginatorKeyFile>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <IsPackable>False</IsPackable>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>

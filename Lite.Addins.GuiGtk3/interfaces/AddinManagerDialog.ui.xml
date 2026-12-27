@@ -73,7 +73,7 @@
                               <object class="GtkEventBox" id="_eventbox2">
                                 <property name="can_focus">False</property>
                                 <child>
-                                  <!--<object class="MonoAddinsGuiAddinInfoView" id="addininfoInstalled">
+                                  <!--<object class="LiteAddinsGuiAddinInfoView" id="addininfoInstalled">
                                                       <property name="events">ButtonPressMask</property>
                                                       <property name="allow_install">False</property>
                                                       <signal name="InstallClicked" handler="OnInstallClicked" swapped="no"/>
@@ -183,7 +183,7 @@
                               <object class="GtkEventBox" id="_eventbox3">
                                 <property name="can_focus">False</property>
                                 <child>
-                                  <!--<object class="MonoAddinsGuiAddinInfoView" id="addininfoUpdates">
+                                  <!--<object class="LiteAddinsGuiAddinInfoView" id="addininfoUpdates">
                                                       <property name="events">ButtonPressMask</property>
                                                       <property name="allow_install">False</property>
                                                       <signal name="InstallClicked" handler="OnInstallClicked" swapped="no"/>
@@ -295,7 +295,7 @@
                               <object class="GtkEventBox" id="_eventbox1">
                                 <property name="can_focus">False</property>
                                 <child>
-                                  <!--<object class="MonoAddinsGuiAddinInfoView" id="addininfoGallery">
+                                  <!--<object class="LiteAddinsGuiAddinInfoView" id="addininfoGallery">
                                                       <property name="events">ButtonPressMask</property>
                                                       <property name="allow_install">False</property>
                                                       <signal name="InstallClicked" handler="OnInstallClicked" swapped="no"/>

@@ -97,7 +97,7 @@ namespace Lite.Addins.Gui
 
             ThreadPool.QueueUserWorkItem (delegate {
               try {
-                rr = _service.Repositories.RegisterRepository (pdlg, url, true, "MonoAddins");
+                rr = _service.Repositories.RegisterRepository (pdlg, url, true, "LiteAddins");
               } catch (System.Exception ex) {
                 error = ex;
               } finally {

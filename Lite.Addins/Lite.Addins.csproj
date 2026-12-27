@@ -7,7 +7,7 @@
     <AssemblyName>Lite.Addins</AssemblyName>
     <RootNamespace>Lite.Addins</RootNamespace>
     <SignAssembly>True</SignAssembly>
-    <AssemblyOriginatorKeyFile>..\mono-addins.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>..\lite-addins.snk</AssemblyOriginatorKeyFile>
     <PackageId>Lite.Addins</PackageId>
     <Description>Lite.Addins is a framework for creating extensible applications, and for creating add-ins which extend applications.</Description>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
