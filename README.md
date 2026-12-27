@@ -33,15 +33,58 @@ dotnet add package Lite.Addins.CecilReflector
 * `Lite.Addins.UtilTool` provides the `mautil` command. Install it with
   `dotnet tool install --global Lite.Addins.UtilTool`.
 
+## Create an extension point and an add-in
+
+In a console host, mark an interface with `[TypeExtensionPoint]` to define
+an endpoint for commands. The host discovers and runs each implementation.
+
+```csharp
+using Lite.Addins;
+
+[assembly: AddinRoot("HelloWorld", "1.0")]
+
+AddinManager.Initialize();
+AddinManager.Registry.Update(null);
+foreach (ICommand command in AddinManager.GetExtensionObjects(typeof(ICommand)))
+  command.Run();
+
+[TypeExtensionPoint]
+public interface ICommand
+{
+  void Run();
+}
+```
+
+In a separate class library, reference the host project and `Lite.Addins`.
+Match the host ID and version in `[AddinDependency]`, then mark the
+implementation with `[Extension]`.
+
+```csharp
+using System;
+using Lite.Addins;
+
+[assembly: Addin]
+[assembly: AddinDependency("HelloWorld", "1.0")]
+
+[Extension]
+public class HelloCommand : ICommand
+{
+  public void Run() => Console.WriteLine("Hello World!");
+}
+```
+
+Copy the add-in DLL beside the host executable and run the host. It prints
+`Hello World!`. See [Samples/HelloWorld](Samples/HelloWorld) for both projects.
+
 ## Building
 
-With the .NET 10 SDK installed, run `./build.ps1` from PowerShell or
-`build.bat` on Windows. Both build the main solution and all five sample
-solutions in Release mode, run the unit tests, then create local NuGet
-packages in `bin/packages`. Neither script publishes packages.
+With the .NET 10 SDK installed, run `./build.ps1` from PowerShell
+to build in Release mode, run the unit tests, and creates local NuGet
+packages in the repository's `publish/` folder. Direct `dotnet pack` commands
+use the same folder by default.
 
-Use `-Configuration Debug` for a debug build or `-PackageVersion 1.5.1-beta.1`
-to override the version in `Version.props` for one run.
+Use `-PackageVersion 1.5.0.2` to override the version for one run or
+`-Configuration Debug` for a debug build.
 
 To build and test just the main solution, run these commands.
 

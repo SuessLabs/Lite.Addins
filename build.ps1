@@ -28,9 +28,8 @@ try {
   }
   Invoke-DotNetBuildStep test Test/UnitTests/UnitTests.csproj --no-build @options
 
-  $output = Join-Path $PSScriptRoot 'bin/packages'
-  Invoke-DotNetBuildStep pack Lite.Addins.sln --no-build "-p:PackageOutputPath=$output" @options
-  Write-Host "Local packages created in $output"
+  Invoke-DotNetBuildStep pack Lite.Addins.sln --no-build @options
+  Write-Host "Local packages created in $(Join-Path $PSScriptRoot 'publish')"
 }
 finally {
   Pop-Location

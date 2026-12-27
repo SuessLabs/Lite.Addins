@@ -1,7 +1,9 @@
 <Project>
   <Import Project="PackageLicensing.props" />
   <PropertyGroup>
-    <PackageVersion>1.5.0</PackageVersion>
+    <!-- Major.Minor.Build.Rebuild -->
+    <PackageVersion>1.5.0.1</PackageVersion>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)publish</PackageOutputPath>
     <IsPackable>true</IsPackable>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
