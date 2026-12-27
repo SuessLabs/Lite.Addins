@@ -38,7 +38,6 @@ using System.Net;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Formatters.Binary;
 
-using ICSharpCode.SharpZipLib.Zip;
 using Lite.Addins;
 using Lite.Addins.Setup.ProgressMonitoring;
 using Lite.Addins.Description;

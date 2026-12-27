@@ -17,7 +17,6 @@
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SharpZipLib" Version="1.4.2" />
     <ProjectReference Include="..\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj" />
     <ProjectReference Include="..\Lite.Addins\Lite.Addins.csproj">
       <Private>False</Private>

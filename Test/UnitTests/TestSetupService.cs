@@ -51,8 +51,7 @@ namespace UnitTests
     {
       _setup = new SetupService ();
       _baseDir = Path.GetDirectoryName (typeof(TestBase).Assembly.Location);
-      _addinsDir = new DirectoryInfo (_baseDir).Parent.Parent.Parent.Parent.FullName;
-      _addinsDir = Path.Combine (_addinsDir, "lib");
+      _addinsDir = Path.Combine (_baseDir, "AddinFixtures");
 
       _repoDir = Path.Combine (TempDir, "repo");
       _repoExtrasDir = Path.Combine (_repoDir,"extras");
