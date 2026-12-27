@@ -30,8 +30,19 @@ dotnet add package Lite.Addins.CecilReflector
 
 * `Lite.Addins.Setup` manages add-in packages and repositories.
 * `Lite.Addins.Gui` and `Lite.Addins.GuiGtk3` provide GTK interfaces.
-* `Lite.Addins.UtilTool` provides the `addin-util` command. Install it with
-  `dotnet tool install --global Lite.Addins.UtilTool`.
+
+## Manage add-ins with `addin-util`
+
+`addin-util` is a .NET command-line tool for packaging, installing and listing
+add-ins. After running `build.ps1`, try it on the HelloWorld example from the repository root.
+
+```powershell
+dotnet tool install --global Lite.Addins.UtilTool --source ./publish
+addin-util --help
+addin-util pack ./examples/HelloWorld/bin/HelloWorldAddin.dll
+```
+
+See the [wiki guide to packaging, installing and listing add-ins](https://github.com/SuessLabs/Lite.Addins/wiki/Creating-and-Managing-Add-in-Packages).
 
 ## Create an extension point and an add-in
 
