@@ -1,10 +1,15 @@
 Lite.Addins third-party notices
 
-Mono.Addins
------------
-Lite.Addins includes code and documentation from https://github.com/mono/mono-addins.
-See COPYING for the complete upstream MIT license and AUTHORS for
-upstream credits. The source retains its file-level copyright notices.
+Original Framework Attribution
+------------------------------
+
+Lite.Addins is derived from Mono.Addins, originally developed
+by Novell, Xamarin, Microsoft and other contributors.
+
+Original project: https://github.com/mono/mono-addins
+
+Inherited code and documentation remain subject to their
+original license terms. See COPYING and AUTHORS.
 
 Additional copyright notices in the inherited source include:
 

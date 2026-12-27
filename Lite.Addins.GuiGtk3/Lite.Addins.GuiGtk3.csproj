@@ -8,7 +8,7 @@
     <RootNamespace>Lite.Addins.GuiGtk3</RootNamespace>
     <AssemblyName>Lite.Addins.GuiGtk3</AssemblyName>
     <SignAssembly>True</SignAssembly>
-    <AssemblyOriginatorKeyFile>..\mono-addins.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>..\lite-addins.snk</AssemblyOriginatorKeyFile>
     <EnableDefaultItems>false</EnableDefaultItems>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

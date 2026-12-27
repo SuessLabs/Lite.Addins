@@ -22,7 +22,7 @@ namespace TextEditor.CompilerService.CSharp
     {
       string outputPath = Path.GetFullPath (outFile);
       string assemblyName = Path.GetFileNameWithoutExtension (outputPath);
-      var work = Directory.CreateTempSubdirectory ("mono-addins-compiler-");
+      var work = Directory.CreateTempSubdirectory ("lite-addins-compiler-");
       try {
         string source = Path.Combine (work.FullName, "Program.cs");
         File.Copy (file, source);

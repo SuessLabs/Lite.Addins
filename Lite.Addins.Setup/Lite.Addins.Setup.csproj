@@ -6,7 +6,7 @@
     <AssemblyName>Lite.Addins.Setup</AssemblyName>
     <RootNamespace>Lite.Addins.Setup</RootNamespace>
     <SignAssembly>True</SignAssembly>
-    <AssemblyOriginatorKeyFile>..\mono-addins.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>..\lite-addins.snk</AssemblyOriginatorKeyFile>
     <PackageId>Lite.Addins.Setup</PackageId>
     <Description>Lite.Addins is a framework for creating extensible applications, and for creating add-ins which extend applications. Lite.Addins.Setup provides an API for managing add-ins, creating add-in packages and publishing add-ins in on-line repositories.</Description>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>

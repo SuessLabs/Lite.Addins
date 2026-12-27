@@ -53,7 +53,7 @@ namespace Lite.Addins.Setup
     }
 
     /// <summary>
-    /// Subscribes to an on-line repository, notice that default registry provider is "MonoAddins"
+    /// Subscribes to an on-line repository, notice that default registry provider is "LiteAddins"
     /// </summary>
     /// <param name="monitor">
     /// Progress monitor where to show progress status and log
@@ -70,11 +70,11 @@ namespace Lite.Addins.Setup
     /// </remarks>
     public IAddinRepository RegisterRepository (IProgressStatus monitor, string url)
     {
-      return RegisterRepository (monitor, url, false, "MonoAddins");
+      return RegisterRepository (monitor, url, false, "LiteAddins");
     }
 
     /// <summary>
-    /// Subscribes to an on-line repository, notice that default registry provider is "MonoAddins"
+    /// Subscribes to an on-line repository, notice that default registry provider is "LiteAddins"
     /// </summary>
     /// <param name="monitor">
     /// Progress monitor where to show progress status and log
@@ -90,7 +90,7 @@ namespace Lite.Addins.Setup
     /// </returns>
     public IAddinRepository RegisterRepository (IProgressStatus monitor, string url, bool updateNow)
     {
-      return RegisterRepository (monitor, url, updateNow, "MonoAddins");
+      return RegisterRepository (monitor, url, updateNow, "LiteAddins");
     }
 
     /// <summary>
@@ -116,7 +116,7 @@ namespace Lite.Addins.Setup
       if (string.IsNullOrEmpty (url))
         throw new ArgumentException ("Emtpy url");
 
-      if (providerId == "MonoAddins") {
+      if (providerId == "LiteAddins") {
         if (!url.EndsWith (".mrep")) {
           if (url [url.Length - 1] != '/')
             url += "/";

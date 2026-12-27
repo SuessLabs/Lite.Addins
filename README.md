@@ -1,6 +1,11 @@
-[Lite.Addins](https://github.com/SuessLabs/Lite.Addins) is a hard fork of [Mono.Addins](https://github.com/mono/mono-addins), a framework for creating extensible applications, and for creating libraries which extend those applications.
+[Lite.Addins](https://github.com/SuessLabs/Lite.Addins) is a lightweight
+framework for creating extensible .NET applications and libraries through
+a flexible add-in architecture.
 
-[Lite.Addins](https://github.com/SuessLabs/Lite.Addins) has been redesigned for the latest .NET and still easy to use for a wide range of applications: from simple applications with small extensibility needs, to complex applications which need support for large add-in structures.  It has been deeply integrated in with the [Zero IDE](https://github.com/SuessLabs/ZeroCompiler) for the _Zero programming lanugage_.
+Redesigned for modern .NET, Lite.Addins supports a wide range of applications,
+from simple extension requirements to complex add-in architectures. It is
+integrated with the [ZeroIDE](https://github.com/SuessLabs/Zero.Ide)
+for the _Zero programming language_.
 
 The main features of [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) are:
 
@@ -14,15 +19,19 @@ The main features of [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) are
 * Supports add-in localization.
 * In addition to the basic add-in engine, it provides a Setup library to be used by applications which want to offer basic add-in management features to users, such as enabling/disabling add-ins, or installing add-ins from on-line repositories.
 
-## License
+## License and Attribution
 
-New [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) contributions are licensed under [Apache 2.0](LICENSE).
-Code and documentation inherited from Mono.Addins retain their [upstream
-MIT license](COPYING) or the terms stated in the corresponding source files.
-See [third-party notices](THIRD-PARTY-NOTICES.txt) for component and package
-attributions. The replacement GTK GUI icons are Apache 2.0 contributions.
-Their [generation script](scripts/GenerateGtkIcons.ps1) draws them from
-geometric shapes.
+New Lite.Addins contributions are licensed under the
+[Apache License 2.0](LICENSE), including the replacement GTK GUI icons.
+
+### Original Framework Attribution
+
+Lite.Addins is a hard-fork deriving from [Mono.Addins](https://github.com/mono/mono-addins),
+enhancing its core to evolve it for speed and next-generation software extensibility.
+
+Inherited code and documentation remain subject to their original
+[MIT license](COPYING), except where individual source files specify
+other terms.
 
 ## Building
 

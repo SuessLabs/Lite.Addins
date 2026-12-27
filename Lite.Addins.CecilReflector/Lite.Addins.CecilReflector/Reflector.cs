@@ -76,7 +76,7 @@ namespace Lite.Addins.CecilReflector
         if (td.BaseType != null && td.BaseType.FullName != "System.Object") {
           // The base type may be in an assembly that doesn't reference Lite.Addins, even though it may reference
           // other assemblies that do reference Lite.Addins. So the Lite.Addins filter can't be applied here.
-          TypeDefinition bt = FindTypeDefinition (td.Module.Assembly, td.BaseType, assembliesReferencingMonoAddinsOnly: false);
+          TypeDefinition bt = FindTypeDefinition (td.Module.Assembly, td.BaseType, assembliesReferencingLiteAddinsOnly: false);
           if (bt != null)
             atts.AddRange (GetCustomAttributes (bt, type, true));
         }
@@ -179,7 +179,7 @@ namespace Lite.Addins.CecilReflector
 
       foreach (CustomAttribute att in aprov.CustomAttributes) {
         // The class of the attribute is always a subclass of a Lite.Addins class
-        MA.CustomAttribute catt = ConvertToRawAttribute (att, type.FullName, baseIsMonoAddinsType: true);
+        MA.CustomAttribute catt = ConvertToRawAttribute (att, type.FullName, baseIsLiteAddinsType: true);
         if (catt != null)
           atts.Add (catt);
       }
@@ -188,7 +188,7 @@ namespace Lite.Addins.CecilReflector
         if (td.BaseType != null && td.BaseType.FullName != "System.Object") {
           // The base type may be in an assembly that doesn't reference Lite.Addins, even though it may reference
           // other assemblies that do reference Lite.Addins. So the Lite.Addins filter can't be applied here.
-          TypeDefinition bt = FindTypeDefinition (td.Module.Assembly, td.BaseType, assembliesReferencingMonoAddinsOnly: false);
+          TypeDefinition bt = FindTypeDefinition (td.Module.Assembly, td.BaseType, assembliesReferencingLiteAddinsOnly: false);
           if (bt != null)
             atts.AddRange (GetRawCustomAttributes (bt, type, true));
         }
@@ -196,13 +196,13 @@ namespace Lite.Addins.CecilReflector
       return atts;
     }
 
-    MA.CustomAttribute ConvertToRawAttribute (CustomAttribute att, string expectedType, bool baseIsMonoAddinsType)
+    MA.CustomAttribute ConvertToRawAttribute (CustomAttribute att, string expectedType, bool baseIsLiteAddinsType)
     {
       // If the class of the attribute is a subclass of a Lite.Addins class, then the assembly where this
       // custom attribute type is defined must reference Lite.Addins.
-      TypeDefinition attType = FindTypeDefinition (att.Constructor.DeclaringType.Module.Assembly, att.Constructor.DeclaringType, assembliesReferencingMonoAddinsOnly: baseIsMonoAddinsType);
+      TypeDefinition attType = FindTypeDefinition (att.Constructor.DeclaringType.Module.Assembly, att.Constructor.DeclaringType, assembliesReferencingLiteAddinsOnly: baseIsLiteAddinsType);
 
-      if (attType == null || !TypeIsAssignableFrom (expectedType, attType, baseIsMonoAddinsType))
+      if (attType == null || !TypeIsAssignableFrom (expectedType, attType, baseIsLiteAddinsType))
         return null;
 
       MA.CustomAttribute mat = new MA.CustomAttribute ();
@@ -237,7 +237,7 @@ namespace Lite.Addins.CecilReflector
           continue;
 
         if (inheritanceChain == null)
-          inheritanceChain = GetInheritanceChain (attType, baseIsMonoAddinsType).ToList ();
+          inheritanceChain = GetInheritanceChain (attType, baseIsLiteAddinsType).ToList ();
 
         foreach (TypeDefinition td in inheritanceChain) {
           PropertyDefinition prop = GetMember (td.Properties, pname);
@@ -259,7 +259,7 @@ namespace Lite.Addins.CecilReflector
           continue;
 
         if (inheritanceChain == null)
-          inheritanceChain = GetInheritanceChain (attType, baseIsMonoAddinsType).ToList ();
+          inheritanceChain = GetInheritanceChain (attType, baseIsLiteAddinsType).ToList ();
 
         foreach (TypeDefinition td in inheritanceChain) {
           FieldDefinition field = GetMember (td.Fields, pname);
@@ -285,13 +285,13 @@ namespace Lite.Addins.CecilReflector
       return null;
     }
 
-    IEnumerable<TypeDefinition> GetInheritanceChain (TypeDefinition td, bool baseIsMonoAddinsType)
+    IEnumerable<TypeDefinition> GetInheritanceChain (TypeDefinition td, bool baseIsLiteAddinsType)
     {
       yield return td;
       while (td != null && td.BaseType != null && td.BaseType.FullName != "System.Object") {
         // If the class we are looking for is a subclass of a Lite.Addins class, then the assembly where this
         // class is defined must reference Lite.Addins.
-        td = FindTypeDefinition (td.Module.Assembly, td.BaseType, assembliesReferencingMonoAddinsOnly: baseIsMonoAddinsType);
+        td = FindTypeDefinition (td.Module.Assembly, td.BaseType, assembliesReferencingLiteAddinsOnly: baseIsLiteAddinsType);
         if (td != null)
           yield return td;
       }
@@ -337,7 +337,7 @@ namespace Lite.Addins.CecilReflector
         // Since the assembly is loaded, we can quickly check now if it references Lite.Addins.
         // This information may be useful later on.
         if (adef.Name.Name != "Lite.Addins" && !adef.MainModule.AssemblyReferences.Any (r => r.Name == "Lite.Addins"))
-          _assembliesNotReferencingMonoAddins.Add (adef.FullName);
+          _assembliesNotReferencingLiteAddins.Add (adef.FullName);
       }
 
 #if ASSEMBLY_LOAD_STATS
@@ -364,26 +364,26 @@ namespace Lite.Addins.CecilReflector
       return adef.Name.Name;
     }
 
-    bool FoundToNotReferenceMonoAddins (AssemblyNameReference aref)
+    bool FoundToNotReferenceLiteAddins (AssemblyNameReference aref)
     {
       // Quick check to find out if an assembly references Lite.Addins, based only on cached information.
-      return _assembliesNotReferencingMonoAddins.Contains (aref.FullName);
+      return _assembliesNotReferencingLiteAddins.Contains (aref.FullName);
     }
 
-    bool CheckHasMonoAddinsReference (AssemblyDefinition adef)
+    bool CheckHasLiteAddinsReference (AssemblyDefinition adef)
     {
       // Maybe the assembly is already in the disallowed list
-      if (_assembliesNotReferencingMonoAddins.Contains (adef.FullName))
+      if (_assembliesNotReferencingLiteAddins.Contains (adef.FullName))
         return false;
 
       if (adef.Name.Name != "Lite.Addins" && !adef.MainModule.AssemblyReferences.Any (r => r.Name == "Lite.Addins")) {
-        _assembliesNotReferencingMonoAddins.Add (adef.FullName);
+        _assembliesNotReferencingLiteAddins.Add (adef.FullName);
         return false;
       }
       return true;
     }
 
-    HashSet<string> _assembliesNotReferencingMonoAddins = new HashSet<string> (StringComparer.Ordinal);
+    HashSet<string> _assembliesNotReferencingLiteAddins = new HashSet<string> (StringComparer.Ordinal);
 
     public string [] GetResourceNames (object asm)
     {
@@ -411,13 +411,13 @@ namespace Lite.Addins.CecilReflector
     {
       // The scanner only uses this method when looking for an extension node type, which is
       // a subclass of a Lite.Addins type, so it must be defined in an assembly that references Lite.Addins.
-      return LoadAssemblyFromReference ((AssemblyNameReference)asmReference, assembliesReferencingMonoAddinsOnly: true);
+      return LoadAssemblyFromReference ((AssemblyNameReference)asmReference, assembliesReferencingLiteAddinsOnly: true);
     }
 
-    AssemblyDefinition LoadAssemblyFromReference (AssemblyNameReference aref, bool assembliesReferencingMonoAddinsOnly)
+    AssemblyDefinition LoadAssemblyFromReference (AssemblyNameReference aref, bool assembliesReferencingLiteAddinsOnly)
     {
       // Fast check for Lite.Addins reference that sometimes will avoid loading the assembly
-      if (assembliesReferencingMonoAddinsOnly && FoundToNotReferenceMonoAddins (aref))
+      if (assembliesReferencingLiteAddinsOnly && FoundToNotReferenceLiteAddins (aref))
         return null;
 
       string loc = _locator.GetAssemblyLocation (aref.FullName);
@@ -428,7 +428,7 @@ namespace Lite.Addins.CecilReflector
 
       // Check for Lite.Addins references first, that will update the cache.
 
-      if (!CheckHasMonoAddinsReference (asm) && assembliesReferencingMonoAddinsOnly) {
+      if (!CheckHasLiteAddinsReference (asm) && assembliesReferencingLiteAddinsOnly) {
         // We loaded an assembly we are not interested in, so we could unload it now.
         // We already cached the information about whether it has a Lite.Addins reference
         // or not, so the next we try to load the reference, the check can be done
@@ -499,21 +499,21 @@ namespace Lite.Addins.CecilReflector
     public System.Collections.IEnumerable GetBaseTypeFullNameList (object type)
     {
       // The base type can be any type, so we can apply the Lite.Addins optimization in this case.
-      return GetBaseTypeFullNameList ((TypeDefinition)type, baseIsMonoAddinsType: false, includeInterfaces: true);
+      return GetBaseTypeFullNameList ((TypeDefinition)type, baseIsLiteAddinsType: false, includeInterfaces: true);
     }
 
-    public System.Collections.IEnumerable GetBaseTypeFullNameList (TypeDefinition type, bool baseIsMonoAddinsType, bool includeInterfaces)
+    public System.Collections.IEnumerable GetBaseTypeFullNameList (TypeDefinition type, bool baseIsLiteAddinsType, bool includeInterfaces)
     {
       AssemblyDefinition asm = GetAssemblyDefinition (type);
 
       var list = new List<string> ();
       Hashtable visited = new Hashtable ();
-      GetBaseTypeFullNameList (visited, list, asm, type, baseIsMonoAddinsType, includeInterfaces);
+      GetBaseTypeFullNameList (visited, list, asm, type, baseIsLiteAddinsType, includeInterfaces);
       list.Remove (type.FullName);
       return list;
     }
 
-    void GetBaseTypeFullNameList (Hashtable visited, List<string> list, AssemblyDefinition asm, TypeReference tr, bool baseIsMonoAddinsType, bool includeInterfaces)
+    void GetBaseTypeFullNameList (Hashtable visited, List<string> list, AssemblyDefinition asm, TypeReference tr, bool baseIsLiteAddinsType, bool includeInterfaces)
     {
       if (tr.FullName == "System.Object" || visited.Contains (tr.FullName))
         return;
@@ -521,24 +521,24 @@ namespace Lite.Addins.CecilReflector
       visited [tr.FullName] = tr;
       list.Add (tr.FullName);
 
-      TypeDefinition type = FindTypeDefinition (asm, tr, assembliesReferencingMonoAddinsOnly: baseIsMonoAddinsType);
+      TypeDefinition type = FindTypeDefinition (asm, tr, assembliesReferencingLiteAddinsOnly: baseIsLiteAddinsType);
       if (type == null)
         return;
 
       asm = GetAssemblyDefinition (type);
 
       if (type.BaseType != null)
-        GetBaseTypeFullNameList (visited, list, asm, type.BaseType, baseIsMonoAddinsType, includeInterfaces);
+        GetBaseTypeFullNameList (visited, list, asm, type.BaseType, baseIsLiteAddinsType, includeInterfaces);
 
       if (includeInterfaces) {
         foreach (InterfaceImplementation ii in type.Interfaces) {
           TypeReference interf = ii.InterfaceType;
-          GetBaseTypeFullNameList (visited, list, asm, interf, baseIsMonoAddinsType, includeInterfaces);
+          GetBaseTypeFullNameList (visited, list, asm, interf, baseIsLiteAddinsType, includeInterfaces);
         }
       }
     }
 
-    TypeDefinition FindTypeDefinition (AssemblyDefinition referencer, TypeReference rt, bool assembliesReferencingMonoAddinsOnly)
+    TypeDefinition FindTypeDefinition (AssemblyDefinition referencer, TypeReference rt, bool assembliesReferencingLiteAddinsOnly)
     {
       if (rt is TypeDefinition)
         return (TypeDefinition)rt;
@@ -557,7 +557,7 @@ namespace Lite.Addins.CecilReflector
 
       foreach (AssemblyNameReference aref in referencer.MainModule.AssemblyReferences) {
         try {
-          AssemblyDefinition asm = LoadAssemblyFromReference (aref, assembliesReferencingMonoAddinsOnly);
+          AssemblyDefinition asm = LoadAssemblyFromReference (aref, assembliesReferencingLiteAddinsOnly);
           if (asm == null)
             continue;
 
@@ -580,11 +580,11 @@ namespace Lite.Addins.CecilReflector
       return false;
     }
 
-    public bool TypeIsAssignableFrom (string baseTypeName, object type, bool baseIsMonoAddinsClass)
+    public bool TypeIsAssignableFrom (string baseTypeName, object type, bool baseIsLiteAddinsClass)
     {
       // If the base is a Lite.Addins class then there is no need to include interfaces when getting
       // the base type list (since we are looking for a class, not for an interface).
-      foreach (string bt in GetBaseTypeFullNameList ((TypeDefinition)type, baseIsMonoAddinsClass, !baseIsMonoAddinsClass))
+      foreach (string bt in GetBaseTypeFullNameList ((TypeDefinition)type, baseIsLiteAddinsClass, !baseIsLiteAddinsClass))
         if (bt == baseTypeName)
           return true;
       return false;

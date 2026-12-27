@@ -116,7 +116,7 @@ packages
 
 # Generated stuff
 /mautil/mautil
-/mono-addins.spec
+/lite-addins.spec
 
 # Mac stuff
 .DS_Store

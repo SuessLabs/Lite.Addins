@@ -277,7 +277,7 @@ The file doesn't need to be in an add-in directory belonging to the registry, ho
       <Docs>
         <summary>Gets the global registry.</summary>
         <returns>The global registry.</returns>
-        <remarks>The global add-in registry is created in "~/.config/mono.addins", and it is the default registry used when none is specified.</remarks>
+        <remarks>The global add-in registry is created in "~/.config/lite.addins", and it is the default registry used when none is specified.</remarks>
       </Docs>
       <AssemblyInfo>
         <AssemblyVersion>0.4.0.0</AssemblyVersion>

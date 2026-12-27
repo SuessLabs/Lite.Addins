@@ -1,9 +1,11 @@
-﻿//
-// MonoAddinsRepositoryProvider.cs
+//
+// LiteAddinsRepositoryProvider.cs
 //
 // Author:
-//       David Karlaš <david.karlas@microsoft.com>
+//  Damian Suess
+//  David Karlaš <david.karlas@microsoft.com>
 //
+// Copyright (c) 2026 Xeno Innovations, Inc.
 // Copyright (c) 2018 Microsoft Corp
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -23,21 +25,21 @@
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 // THE SOFTWARE.
+
 using System;
-namespace Lite.Addins.Setup
+namespace Lite.Addins.Setup;
+
+class LiteAddinsRepositoryProvider : AddinRepositoryProvider
 {
-  class MonoAddinsRepositoryProvider : AddinRepositoryProvider
+  private readonly SetupService _service;
+
+  public LiteAddinsRepositoryProvider (SetupService service)
   {
-    private readonly SetupService _service;
+    _service = service;
+  }
 
-    public MonoAddinsRepositoryProvider (SetupService service)
-    {
-      this._service = service;
-    }
-
-    public override Repository DownloadRepository (IProgressMonitor monitor, Uri absUri, IAddinRepository rr)
-    {
-      return (Repository)_service.Store.DownloadObject (monitor, absUri.ToString (), typeof (Repository));
-    }
+  public override Repository DownloadRepository (IProgressMonitor monitor, Uri absUri, IAddinRepository rr)
+  {
+    return (Repository)_service.Store.DownloadObject (monitor, absUri.ToString (), typeof (Repository));
   }
 }

@@ -1,13 +1,35 @@
-Lite.Addins licensing
+Lite.Addins Licensing
+=====================
 
-Apache License 2.0 applies to new Lite.Addins contributions made available
-under that license, including the replacement GTK GUI icons. See LICENSE.
+Lite.Addins Contributions
+-------------------------
 
-Code and documentation inherited from Mono.Addins remain available under
-their upstream MIT license, except where their source notices specify
-other terms. See COPYING and AUTHORS for the upstream license and credits.
+New Lite.Addins contributions are licensed under the Apache License 2.0,
+including the replacement GTK GUI icons.
 
-THIRD-PARTY-NOTICES.txt identifies the applicable terms and attributions
-for inherited and third-party material. Each package contains the license
-and attribution files relevant to its contents in the package root and,
-where applicable, in the licenses/ directory.
+See LICENSE for the complete Apache License 2.0.
+
+Original Framework Attribution
+------------------------------
+
+Lite.Addins is derived from Mono.Addins, originally developed
+by Novell, Xamarin, Microsoft and other contributors.
+
+Original project: https://github.com/mono/mono-addins
+
+Inherited code and documentation remain subject to their original
+MIT license, except where individual source files specify other terms.
+
+See COPYING and AUTHORS for the original license and credits.
+
+Third-Party Components
+----------------------
+
+Third-party components remain subject to their respective licenses.
+
+See THIRD-PARTY-NOTICES.txt for applicable license terms, copyright
+notices and attributions.
+
+Each package contains the license and attribution files relevant to
+its contents in the package root and, where applicable, in the
+licenses/ directory.
