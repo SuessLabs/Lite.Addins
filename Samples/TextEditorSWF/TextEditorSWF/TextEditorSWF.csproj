@@ -83,6 +83,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj" />
     <ProjectReference Include="..\..\..\Lite.Addins\Lite.Addins.csproj" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="..\Version.props" />
+  <Import Project="..\Package.props" />
   <Import Project="..\TargetFrameworks.props" />
   <PropertyGroup>
     <Description>GTK dialogs and widgets for browsing, installing and managing Lite.Addins extensions.</Description>
@@ -359,6 +359,6 @@
     <Folder Include="Gui\" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="GtkSharp" Version="3.24.24.95" />
+    <PackageReference Include="GtkSharp" />
   </ItemGroup>
 </Project>

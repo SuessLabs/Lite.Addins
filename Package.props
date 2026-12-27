@@ -1,8 +1,7 @@
 <Project>
   <Import Project="PackageLicensing.props" />
   <PropertyGroup>
-    <!-- Major.Minor.Build.Rebuild -->
-    <PackageVersion>1.5.0.1</PackageVersion>
+    <PackageVersion>$(LiteAddinsPackageVersion)</PackageVersion>
     <PackageOutputPath>$(MSBuildThisFileDirectory)publish</PackageOutputPath>
     <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
     <IsPackable>true</IsPackable>

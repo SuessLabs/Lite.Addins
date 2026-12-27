@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="..\Version.props" />
+  <Import Project="..\Package.props" />
   <Import Project="..\TargetFrameworks.props" />
   <PropertyGroup>
     <OutputType>Library</OutputType>
