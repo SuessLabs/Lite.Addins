@@ -23,9 +23,6 @@ try {
   }
 
   Invoke-DotNetBuildStep build Lite.Addins.slnx @options
-  foreach ($example in Get-ChildItem -Path 'examples/*/*.sln' -File) {
-    Invoke-DotNetBuildStep build $example.FullName @options
-  }
   Invoke-DotNetBuildStep test tests/UnitTests/UnitTests.csproj --no-build @options
 
   Invoke-DotNetBuildStep pack Lite.Addins.slnx --no-build @options

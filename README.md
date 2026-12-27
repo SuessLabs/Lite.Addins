@@ -79,14 +79,15 @@ Copy the add-in DLL beside the host executable and run the host. It prints
 ## Building
 
 With the .NET 11 SDK installed, run `./build.ps1` from PowerShell or
-`build.bat` on Windows. Both build `Lite.Addins.slnx` and the example solutions
-in Release mode, run the unit tests, and create local NuGet packages in
-`publish/`. Direct `dotnet pack` commands use the same folder by default.
+`build.bat` on Windows. These will build the `Lite.Addins.slnx` in Release mode, run
+the unit tests, and create local NuGet packages in `publish/`.
 
-Use `-PackageVersion 1.5.0.2` to override the version for one run or
-`-Configuration Debug` for a debug build.
+### Build Parameters
 
-To build and test just the main solution, run these commands.
+* Use `-PackageVersion 1.5.0.2` to override the version for one run
+* Use `-Configuration Debug` for a debug build.
+
+To build and test without creating packages, run these commands.
 
 * Run `dotnet build Lite.Addins.slnx`.
 * Run the tests with `dotnet test tests/UnitTests/UnitTests.csproj --no-build` after building the solution

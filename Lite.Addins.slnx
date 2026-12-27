@@ -1,4 +1,30 @@
 <Solution>
+  <Folder Name="/examples/" />
+  <Folder Name="/examples/HelloWorld/">
+    <Project Path="examples/HelloWorld/HelloWorld/HelloWorld.csproj" />
+    <Project Path="examples/HelloWorld/HelloWorldAddin/HelloWorldAddin.csproj" />
+  </Folder>
+  <Folder Name="/examples/HelloWorldWithManifest/">
+    <Project Path="examples/HelloWorldWithManifest/HelloWorld/HelloWorld.csproj" />
+    <Project Path="examples/HelloWorldWithManifest/HelloWorldAddin/HelloWorldAddin.csproj" />
+  </Folder>
+  <Folder Name="/examples/TextEditor/">
+    <Project Path="examples/TextEditor/TextEditor.CompilerService.CSharp/TextEditor.CompilerService.CSharp.csproj" />
+    <Project Path="examples/TextEditor/TextEditor.CompilerService/TextEditor.CompilerService.csproj" />
+    <Project Path="examples/TextEditor/TextEditor.Xml/TextEditor.Xml.csproj" />
+    <Project Path="examples/TextEditor/TextEditor/TextEditor.csproj" />
+    <Project Path="examples/TextEditor/TextEditorLib/TextEditorLib.csproj" />
+  </Folder>
+  <Folder Name="/examples/TextEditorSWF/">
+    <Project Path="examples/TextEditorSWF/DateAddin/DateAddin.csproj" />
+    <Project Path="examples/TextEditorSWF/SnippetsAddin/SnippetsAddin.csproj" />
+    <Project Path="examples/TextEditorSWF/TextEditorSWF/TextEditorSWF.csproj" />
+  </Folder>
+  <Folder Name="/examples/WriterService/">
+    <Project Path="examples/WriterService/WriterService.SampleExtender/WriterService.SampleExtender.csproj" />
+    <Project Path="examples/WriterService/WriterService/WriterService.csproj" />
+    <Project Path="examples/WriterService/WriterServiceHost/WriterServiceHost.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CommandExtension/CommandExtension.csproj" />
     <Project Path="tests/FileContentExtension/FileContentExtension.csproj" />
