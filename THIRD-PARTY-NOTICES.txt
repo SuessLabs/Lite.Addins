@@ -54,12 +54,6 @@ Copyright (c) Microsoft. All rights reserved.
 
 Source at https://github.com/jbevain/cecil/tree/0.11.6.
 
-SharpZipLib 1.4.2
------------------
-Lite.Addins.Setup references SharpZipLib. Lite.Addins.UtilTool bundles it.
-See licenses/SharpZipLib.txt for the MIT license and copyright notices.
-Source at https://github.com/icsharpcode/SharpZipLib/tree/v1.4.2.
-
 GtkSharp 3.24.24.95
 ------------------
 Lite.Addins.Gui and Lite.Addins.GuiGtk3 reference GtkSharp and its related

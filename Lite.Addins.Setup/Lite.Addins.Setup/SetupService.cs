@@ -31,9 +31,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Xml;
-using ICSharpCode.SharpZipLib.Zip;
 using Lite.Addins.Database;
 using Lite.Addins.Description;
 using Lite.Addins.Setup.ProgressMonitoring;
@@ -367,21 +367,20 @@ public class SetupService
       outFilePath += "." + version;
     outFilePath += ext;
 
-    ZipOutputStream s = new(File.Create(outFilePath));
-    s.SetLevel(5);
+    using ZipArchive archive = new(File.Create(outFilePath), ZipArchiveMode.Create);
 
     if (format == PackageFormat.Vsix)
     {
       XmlDocument doc = new();
       doc.PreserveWhitespace = false;
       doc.LoadXml(conf.SaveToVsixXml().OuterXml);
-      AddXmlFile(s, doc, "extension.vsixmanifest");
+      AddXmlFile(archive, doc, "extension.vsixmanifest");
     }
 
     if (format == PackageFormat.NuGet)
     {
       var doc = GenerateNuspec(conf);
-      AddXmlFile(s, doc, Addin.GetIdName(conf.AddinId).ToLower() + ".nuspec");
+      AddXmlFile(archive, doc, Addin.GetIdName(conf.AddinId).ToLower() + ".nuspec");
     }
 
     // Generate a stripped down description of the add-in in a file, since the complete
@@ -392,7 +391,7 @@ public class SetupService
     infoDoc.LoadXml(conf.SaveToXml().OuterXml);
     CleanDescription(infoDoc.DocumentElement);
 
-    AddXmlFile(s, infoDoc, "addin.info");
+    AddXmlFile(archive, infoDoc, "addin.info");
 
     // Now add the add-in files
 
@@ -443,19 +442,11 @@ public class SetupService
 
     foreach (string file in files)
     {
-      string fp = Path.Combine(basePath, file);
-      using FileStream fs = File.OpenRead(fp);
-      byte[] buffer = new byte[fs.Length];
-      fs.Read(buffer, 0, buffer.Length);
-
-      var fileName = Path.DirectorySeparatorChar == '\\' ? file.Replace('\\', '/') : file;
+      string fileName = file.Replace('\\', '/');
       if (format == PackageFormat.NuGet)
-        fileName = Path.Combine("addin", fileName);
+        fileName = "addin/" + fileName;
 
-      var entry = new ZipEntry(fileName) { Size = fs.Length };
-      s.PutNextEntry(entry);
-      s.Write(buffer, 0, buffer.Length);
-      s.CloseEntry();
+      archive.CreateEntryFromFile(Path.Combine(basePath, file), fileName, CompressionLevel.Optimal);
     }
 
     if (format == PackageFormat.Vsix)
@@ -493,26 +484,18 @@ public class SetupService
       }
 
       doc.AppendChild(typesEl);
-      AddXmlFile(s, doc, "[Content_Types].xml");
+      AddXmlFile(archive, doc, "[Content_Types].xml");
     }
 
-    s.Finish();
-    s.Close();
     return outFilePath;
   }
 
-  private static void AddXmlFile(ZipOutputStream s, XmlDocument doc, string fileName)
+  private static void AddXmlFile(ZipArchive archive, XmlDocument doc, string fileName)
   {
-    MemoryStream ms = new();
-    XmlTextWriter tw = new(ms, System.Text.Encoding.UTF8);
-    tw.Formatting = Formatting.Indented;
-    doc.WriteTo(tw);
-    tw.Flush();
-    byte[] data = ms.ToArray();
-    var infoEntry = new ZipEntry(fileName) { Size = data.Length };
-    s.PutNextEntry(infoEntry);
-    s.Write(data, 0, data.Length);
-    s.CloseEntry();
+    ZipArchiveEntry entry = archive.CreateEntry(fileName, CompressionLevel.Optimal);
+    using XmlTextWriter writer = new(entry.Open(), System.Text.Encoding.UTF8);
+    writer.Formatting = Formatting.Indented;
+    doc.WriteTo(writer);
   }
 
   private XmlDocument GenerateNuspec(AddinDescription conf)
@@ -810,43 +793,26 @@ public class SetupService
 
   private void ExtractSupportFiles(string targetDir, string file, AddinInfo ainfo)
   {
-    Random r = new Random();
-    ZipFile zfile = new ZipFile(file);
-    try
+    Random random = new();
+    using ZipArchive archive = ZipFile.OpenRead(file);
+
+    foreach (var prop in ainfo.Properties)
     {
-      foreach (var prop in ainfo.Properties)
+      string entryName = prop.Value.Replace('\\', '/');
+      ZipArchiveEntry entry = archive.Entries.FirstOrDefault(candidate =>
+        string.Equals(candidate.FullName, entryName, StringComparison.OrdinalIgnoreCase));
+      if (entry == null || entry.Name.Length == 0)
+        continue;
+
+      string fileName;
+      do
       {
-        ZipEntry ze = zfile.GetEntry(prop.Value);
-        if (ze != null)
-        {
-          string fname;
-          do
-          {
-            fname = Path.Combine(targetDir, r.Next().ToString("x") + Path.GetExtension(prop.Value));
-          } while (File.Exists(fname));
+        fileName = Path.Combine(targetDir, random.Next().ToString("x") + Path.GetExtension(prop.Value));
+      } while (File.Exists(fileName));
 
-          if (!Directory.Exists(targetDir))
-            Directory.CreateDirectory(targetDir);
-
-          using (var f = File.OpenWrite(fname))
-          {
-            using (Stream s = zfile.GetInputStream(ze))
-            {
-              byte[] buffer = new byte[8092];
-              int nr = 0;
-
-              while ((nr = s.Read(buffer, 0, buffer.Length)) > 0)
-                f.Write(buffer, 0, nr);
-            }
-          }
-
-          prop.Value = Path.Combine(AddinFilesDir, Path.GetFileName(fname));
-        }
-      }
-    }
-    finally
-    {
-      zfile.Close();
+      Directory.CreateDirectory(targetDir);
+      entry.ExtractToFile(fileName);
+      prop.Value = Path.Combine(AddinFilesDir, Path.GetFileName(fileName));
     }
   }
 

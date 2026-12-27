@@ -29,6 +29,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.IO.Compression;
 using System.Xml;
 using System.Xml.Serialization;
 using System.Reflection;
@@ -36,7 +37,6 @@ using System.Diagnostics;
 using System.Collections.Specialized;
 using System.Net;
 
-using ICSharpCode.SharpZipLib.Zip;
 using Lite.Addins;
 using Lite.Addins.Description;
 using System.Collections.Generic;
@@ -90,19 +90,13 @@ namespace Lite.Addins.Setup
 
     internal static AddinInfo ReadAddinInfo (string file)
     {
-      ZipFile zfile = new ZipFile (file);
-      try {
-        foreach (ZipEntry ze in zfile) {
-          if (ze.Name == "addin.info") {
-            using (Stream s = zfile.GetInputStream (ze)) {
-              return AddinInfo.ReadFromAddinFile (new StreamReader (s));
-            }
-          }
-        }
-      } finally {
-        zfile.Close ();
-      }
-      throw new InstallException ("Addin configuration file not found in package.");
+      using ZipArchive archive = ZipFile.OpenRead (file);
+      ZipArchiveEntry entry = archive.GetEntry ("addin.info");
+      if (entry == null)
+        throw new InstallException ("Addin configuration file not found in package.");
+
+      using StreamReader reader = new StreamReader (entry.Open ());
+      return AddinInfo.ReadFromAddinFile (reader);
     }
 
     internal override bool IsUpgradeOf (Package p)
@@ -136,39 +130,7 @@ namespace Lite.Addins.Setup
 
       _tempFolder = CreateTempFolder ();
 
-      // Extract the files
-      using (FileStream fs = new FileStream (_packFile, FileMode.Open, FileAccess.Read)) {
-        ZipFile zip = new ZipFile (fs);
-        try {
-          foreach (ZipEntry entry in zip) {
-            string name;
-            if (Path.PathSeparator == '\\')
-              name = entry.Name.Replace ('/', '\\');
-            else
-              name = entry.Name.Replace ('\\', '/');
-            string path = Path.Combine (_tempFolder, name);
-            string dir = Path.GetDirectoryName (path);
-            if (!Directory.Exists (dir))
-              Directory.CreateDirectory (dir);
-
-            byte [] buffer = new byte [8192];
-            int n = 0;
-            Stream inStream = zip.GetInputStream (entry);
-            Stream outStream = null;
-            try {
-              outStream = File.Create (path);
-              while ((n = inStream.Read (buffer, 0, buffer.Length)) > 0)
-                outStream.Write (buffer, 0, n);
-            } finally {
-              inStream.Close ();
-              if (outStream != null)
-                outStream.Close ();
-            }
-          }
-        } finally {
-          zip.Close ();
-        }
-       }
+      ZipFile.ExtractToDirectory (_packFile, _tempFolder, overwriteFiles: true);
 
       foreach (string s in Directory.GetFiles (_tempFolder)) {
         if (Path.GetFileName (s) == "addin.info") {
