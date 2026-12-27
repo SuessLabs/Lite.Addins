@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\TargetFrameworks.props" />
-  <Import Project="..\PackageLicensing.props" />
+  <Import Project="..\Version.props" />
+  <PropertyGroup>
+    <Description>GTK dialogs and widgets for browsing, installing and managing Lite.Addins extensions.</Description>
+    <PackageTags>$(PackageTags);GTK;GtkSharp</PackageTags>
+  </PropertyGroup>
   <PropertyGroup>
     <ProjectGuid>{FEC19BDA-4904-4005-8C09-68E82E8BEF6A}</ProjectGuid>
     <OutputType>Library</OutputType>

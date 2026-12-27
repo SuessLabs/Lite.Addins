@@ -19,10 +19,90 @@ The main features of [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) are
 * Supports add-in localization.
 * In addition to the basic add-in engine, it provides a Setup library to be used by applications which want to offer basic add-in management features to users, such as enabling/disabling add-ins, or installing add-ins from on-line repositories.
 
+## NuGet Packages
+
+For an application that discovers add-ins, install both packages in the host project.
+
+```powershell
+dotnet add package Lite.Addins
+dotnet add package Lite.Addins.CecilReflector
+```
+
+* `Lite.Addins.Setup` manages add-in packages and repositories.
+* `Lite.Addins.Gui` and `Lite.Addins.GuiGtk3` provide GTK interfaces.
+* `Lite.Addins.UtilTool` provides the `mautil` command. Install it with
+  `dotnet tool install --global Lite.Addins.UtilTool`.
+
+## Create an extension point and an add-in
+
+In a console host, mark an interface with `[TypeExtensionPoint]` to define
+an endpoint for commands. The host discovers and runs each implementation.
+
+```csharp
+using Lite.Addins;
+
+[assembly: AddinRoot("HelloWorld", "1.0")]
+
+AddinManager.Initialize();
+AddinManager.Registry.Update(null);
+foreach (ICommand command in AddinManager.GetExtensionObjects(typeof(ICommand)))
+  command.Run();
+
+[TypeExtensionPoint]
+public interface ICommand
+{
+  void Run();
+}
+```
+
+In a separate class library, reference the host project and `Lite.Addins`.
+Match the host ID and version in `[AddinDependency]`, then mark the
+implementation with `[Extension]`.
+
+```csharp
+using System;
+using Lite.Addins;
+
+[assembly: Addin]
+[assembly: AddinDependency("HelloWorld", "1.0")]
+
+[Extension]
+public class HelloCommand : ICommand
+{
+  public void Run() => Console.WriteLine("Hello World!");
+}
+```
+
+Copy the add-in DLL beside the host executable and run the host. It prints
+`Hello World!`. See [Samples/HelloWorld](Samples/HelloWorld) for both projects.
+
+## Building
+
+With the .NET 10 SDK installed, run `./build.ps1` from PowerShell
+to build in Release mode, run the unit tests, and creates local NuGet
+packages in the repository's `publish/` folder. Direct `dotnet pack` commands
+use the same folder by default.
+
+Use `-PackageVersion 1.5.0.2` to override the version for one run or
+`-Configuration Debug` for a debug build.
+
+To build and test just the main solution, run these commands.
+
+* Run `dotnet build Lite.Addins.sln`.
+* Run the tests with `dotnet test Test/UnitTests/UnitTests.csproj --no-build` after building the solution
+  * Also builds the add-ins used by the tests.
+
+Both GUI projects use [GtkSharp 3](https://github.com/gtksharp/gtksharp) and require the native GTK 3 runtime when launched; (_not, [GLibSharp's](https://github.com/glibsharp/gtksharp)_).
+See the [GTK installation documentation](https://www.gtk.org/docs/installations/).
+The Windows Forms sample targets `net10.0-windows` and runs on Windows.
+
+## Documentation
+
+Extensive documentation is available in this project's [wiki](https://github.com/SuessLabs/Lite.Addins/wiki).
+
 ## License and Attribution
 
-New Lite.Addins contributions are licensed under the
-[Apache License 2.0](LICENSE), including the replacement GTK GUI icons.
+New Lite.Addins contributions are licensed under the [Apache License 2.0](LICENSE).
 
 ### Original Framework Attribution
 
@@ -33,20 +113,3 @@ Inherited code and documentation remain subject to their original
 [MIT license](COPYING), except where individual source files specify
 other terms.
 
-## Building
-
-* Install the .NET 10 SDK
-* Run `dotnet build Lite.Addins.sln`.
-* Run the tests with `dotnet test Test/UnitTests/UnitTests.csproj --no-build` after building the solution
-  * Also builds the add-ins used by the tests.
-
-Both GUI projects use [GtkSharp 3](https://github.com/gtksharp/gtksharp) and require the native GTK 3 runtime when launched; (_not, [GLibSharp's](https://github.com/glibsharp/gtksharp)_).
-See the [GTK installation documentation](https://www.gtk.org/docs/installations/).
-The Windows Forms sample targets `net10.0-windows` and runs on Windows.
-
-Applications that reference `Lite.Addins` directly also need
-`Lite.Addins.CecilReflector` to scan add-ins.
-
-## Documentation
-
-Extensive documentation is available in this project's [wiki](https://github.com/SuessLabs/Lite.Addins/wiki).

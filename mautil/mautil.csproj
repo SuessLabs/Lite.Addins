@@ -14,6 +14,8 @@
     <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <PackageId>Lite.Addins.UtilTool</PackageId>
+    <Description>Command-line tool for managing Lite.Addins registries, add-in packages and repositories.</Description>
+    <PackageTags>$(PackageTags);mautil;cli</PackageTags>
     <PackAsTool>True</PackAsTool>
     <ToolCommandName>mautil</ToolCommandName>
   </PropertyGroup>
