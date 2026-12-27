@@ -1,5 +1,7 @@
 <Project>
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
+    <!-- Distributable projects opt in by importing Version.props. -->
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 </Project>
