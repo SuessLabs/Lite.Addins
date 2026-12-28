@@ -1,0 +1,5 @@
+<Addins>
+  <Directory>AddinFixtures</Directory>
+  <Directory>AddinFixtures/extras</Directory>
+  <Directory>SampleAddins</Directory>
+</Addins>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\..\TargetFrameworks.props" />
+  <PropertyGroup>
+    <ProjectGuid>{3592CAFF-C74F-4036-AC22-F0D9DA31CC09}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>TextEditor</RootNamespace>
+    <AssemblyName>TextEditor</AssemblyName>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
+    <OutputPath>..\bin</OutputPath>
+    <DefineConstants>DEBUG</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
+    <OutputPath>..\bin</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Main.cs" />
+    <Compile Include="gtk-gui\generated.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TextEditorLib\TextEditorLib.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="gtk-gui\gui.stetic">
+      <LogicalName>gui.stetic</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\source\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj" />
+    <ProjectReference Include="..\..\..\source\Lite.Addins\Lite.Addins.csproj" />
+    <PackageReference Include="GtkSharp" />
+  </ItemGroup>
+</Project>

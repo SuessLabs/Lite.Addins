@@ -17,7 +17,7 @@
     <summary>An add-in registry.</summary>
     <remarks>
       <para>An add-in registry is a data structure used by the add-in engine to locate add-ins to load.</para>
-      <para>A registry can be configured to look for add-ins in several directories. However, add-ins copied to those directories won't be detected until an explicit add-in scan is requested. The registry can be updated by an application by calling Registry.Update(), or by a user by running the 'mautil' add-in setup tool.</para>
+      <para>A registry can be configured to look for add-ins in several directories. However, add-ins copied to those directories won't be detected until an explicit add-in scan is requested. The registry can be updated by an application by calling Registry.Update(), or by a user by running the 'addin-util' add-in setup tool.</para>
       <para>The registry has information about the location of every add-in and a timestamp of the last check, so the Update method will only scan new or modified add-ins. An application might add a call to Registry.Update() in the Main method to detect all new add-ins every time the app is started.</para>
       <para>Every add-in added to the registry is parsed and validated, and if there is any error it will be rejected. The registry is also in charge of scanning the add-in assemblies and look for extensions and other information declared using custom attributes. That information is merged with the manifest information (if there is one) to create a complete add-in description ready to be used at run-time.</para>
       <para>Lite.Addins allows sharing an add-in registry among several applications. In this context, all applications sharing the registry share the same extension point tree, and it is possible to implement add-ins which extend several hosts.</para>
@@ -277,7 +277,7 @@ The file doesn't need to be in an add-in directory belonging to the registry, ho
       <Docs>
         <summary>Gets the global registry.</summary>
         <returns>The global registry.</returns>
-        <remarks>The global add-in registry is created in "~/.config/mono.addins", and it is the default registry used when none is specified.</remarks>
+        <remarks>The global add-in registry is created in "~/.config/lite.addins", and it is the default registry used when none is specified.</remarks>
       </Docs>
       <AssemblyInfo>
         <AssemblyVersion>0.4.0.0</AssemblyVersion>

@@ -1,6 +1,11 @@
-[Lite.Addins](https://github.com/SuessLabs/Lite.Addins) is a hard fork of [Mono.Addins](https://github.com/mono/mono-addins), a framework for creating extensible applications, and for creating libraries which extend those applications.
+[Lite.Addins](https://github.com/SuessLabs/Lite.Addins) is a lightweight
+framework for creating extensible .NET applications and libraries through
+a flexible add-in architecture.
 
-[Lite.Addins](https://github.com/SuessLabs/Lite.Addins) has been redesigned for the latest .NET and still easy to use for a wide range of applications: from simple applications with small extensibility needs, to complex applications which need support for large add-in structures.  It has been deeply integrated in with the [Zero IDE](https://github.com/SuessLabs/ZeroCompiler) for the _Zero programming lanugage_.
+Redesigned for modern .NET, Lite.Addins supports a wide range of applications,
+from simple extension requirements to complex add-in architectures. It is
+integrated with the [ZeroIDE](https://github.com/SuessLabs/Zero.Ide)
+for the _Zero programming language_.
 
 The main features of [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) are:
 
@@ -14,30 +19,109 @@ The main features of [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) are
 * Supports add-in localization.
 * In addition to the basic add-in engine, it provides a Setup library to be used by applications which want to offer basic add-in management features to users, such as enabling/disabling add-ins, or installing add-ins from on-line repositories.
 
-## License
+## NuGet Packages
 
-New [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) contributions are licensed under [Apache 2.0](LICENSE).
-Code and documentation inherited from Mono.Addins retain their [upstream
-MIT license](COPYING) or the terms stated in the corresponding source files.
-See [third-party notices](THIRD-PARTY-NOTICES.txt) for component and package
-attributions. The replacement GTK GUI icons are Apache 2.0 contributions.
-Their [generation script](scripts/GenerateGtkIcons.ps1) draws them from
-geometric shapes.
+For an application that discovers add-ins, install both packages in the host project.
+
+```powershell
+dotnet add package Lite.Addins
+dotnet add package Lite.Addins.CecilReflector
+```
+
+* `Lite.Addins.Setup` manages add-in packages and repositories.
+* `Lite.Addins.Gui` and `Lite.Addins.GuiGtk3` provide GTK interfaces.
+
+## Manage add-ins with `addin-util`
+
+`addin-util` is a .NET command-line tool for packaging, installing and listing
+add-ins. After running `build.ps1`, try it on the HelloWorld example from the repository root.
+
+```powershell
+dotnet tool install --global Lite.Addins.UtilTool --source ./publish
+addin-util --help
+addin-util pack ./examples/HelloWorld/bin/HelloWorldAddin.dll
+```
+
+See the [wiki guide to packaging, installing and listing add-ins](https://github.com/SuessLabs/Lite.Addins/wiki/Creating-and-Managing-Add-in-Packages).
+
+## Create an extension point and an add-in
+
+In a console host, mark an interface with `[TypeExtensionPoint]` to define
+an endpoint for commands. The host discovers and runs each implementation.
+
+```csharp
+using Lite.Addins;
+
+[assembly: AddinRoot("HelloWorld", "1.0")]
+
+AddinManager.Initialize();
+AddinManager.Registry.Update(null);
+foreach (ICommand command in AddinManager.GetExtensionObjects(typeof(ICommand)))
+  command.Run();
+
+[TypeExtensionPoint]
+public interface ICommand
+{
+  void Run();
+}
+```
+
+In a separate class library, reference the host project and `Lite.Addins`.
+Match the host ID and version in `[AddinDependency]`, then mark the
+implementation with `[Extension]`.
+
+```csharp
+using System;
+using Lite.Addins;
+
+[assembly: Addin]
+[assembly: AddinDependency("HelloWorld", "1.0")]
+
+[Extension]
+public class HelloCommand : ICommand
+{
+  public void Run() => Console.WriteLine("Hello World!");
+}
+```
+
+Copy the add-in DLL beside the host executable and run the host. It prints
+`Hello World!`. See [examples/HelloWorld](examples/HelloWorld) for both projects.
 
 ## Building
 
-* Install the .NET 10 SDK
-* Run `dotnet build Lite.Addins.sln`.
-* Run the tests with `dotnet test Test/UnitTests/UnitTests.csproj --no-build` after building the solution
+With the .NET 11 SDK installed, run `./build.ps1` from PowerShell or
+`build.bat` on Windows. These will build the `Lite.Addins.slnx` in Release mode, run
+the unit tests, and create local NuGet packages in `publish/`.
+
+### Build Parameters
+
+* Use `-PackageVersion 1.5.0.2` to override the version for one run
+* Use `-Configuration Debug` for a debug build.
+
+To build and test without creating packages, run these commands.
+
+* Run `dotnet build Lite.Addins.slnx`.
+* Run the tests with `dotnet test tests/UnitTests/UnitTests.csproj --no-build` after building the solution
   * Also builds the add-ins used by the tests.
 
 Both GUI projects use [GtkSharp 3](https://github.com/gtksharp/gtksharp) and require the native GTK 3 runtime when launched; (_not, [GLibSharp's](https://github.com/glibsharp/gtksharp)_).
 See the [GTK installation documentation](https://www.gtk.org/docs/installations/).
 The Windows Forms sample targets `net10.0-windows` and runs on Windows.
 
-Applications that reference `Lite.Addins` directly also need
-`Lite.Addins.CecilReflector` to scan add-ins.
-
 ## Documentation
 
 Extensive documentation is available in this project's [wiki](https://github.com/SuessLabs/Lite.Addins/wiki).
+
+## License and Attribution
+
+New Lite.Addins contributions are licensed under the [Apache License 2.0](LICENSE).
+
+### Original Framework Attribution
+
+Lite.Addins is a hard-fork deriving from [Mono.Addins](https://github.com/mono/mono-addins),
+enhancing its core to evolve it for speed and next-generation software extensibility.
+
+Inherited code and documentation remain subject to their original
+[MIT license](COPYING), except where individual source files specify
+other terms.
+

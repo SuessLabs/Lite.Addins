@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ProjectGuid>{85480AD8-781F-43FC-A48F-91962401DB95}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>TextEditorSWF</RootNamespace>
+    <AssemblyName>TextEditorSWF</AssemblyName>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="CommandManager.cs" />
+    <Compile Include="Commands\CopyCommand.cs" />
+    <Compile Include="Commands\CutCommand.cs" />
+    <Compile Include="Commands\ExitCommand.cs" />
+    <Compile Include="Commands\NewCommand.cs" />
+    <Compile Include="Commands\OpenCommand.cs" />
+    <Compile Include="Commands\PasteCommand.cs" />
+    <Compile Include="Commands\SaveCommand.cs" />
+    <Compile Include="ExtensionModel\CommandExtensionNode.cs" />
+    <Compile Include="ExtensionModel\InterfaceItemExtensionNode.cs" />
+    <Compile Include="ExtensionModel\ExtensionPoints.cs" />
+    <Compile Include="ExtensionModel\ICommand.cs" />
+    <Compile Include="ExtensionModel\IUserInterfaceItem.cs" />
+    <Compile Include="ExtensionModel\MenuExtensionNode.cs" />
+    <Compile Include="ExtensionModel\SeparatorExtensionNode.cs" />
+    <Compile Include="ExtensionModel\EditorExtension.cs" />
+    <Compile Include="TextEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="TextEditor.Designer.cs">
+      <DependentUpon>TextEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="TextEditor.resx">
+      <DependentUpon>TextEditor.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Commands\MainMenu.addin" />
+    <EmbeddedResource Include="Commands\Toolbar.addin" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Icons\copy.png" />
+    <EmbeddedResource Include="Icons\cut.png" />
+    <EmbeddedResource Include="Icons\new.png" />
+    <EmbeddedResource Include="Icons\open.png" />
+    <EmbeddedResource Include="Icons\paste.png" />
+    <EmbeddedResource Include="Icons\save.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\source\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj" />
+    <ProjectReference Include="..\..\..\source\Lite.Addins\Lite.Addins.csproj" />
+  </ItemGroup>
+</Project>

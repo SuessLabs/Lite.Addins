@@ -5,11 +5,11 @@
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)PACKAGE-LICENSE.txt;$(MSBuildThisFileDirectory)LICENSE;$(MSBuildThisFileDirectory)COPYING;$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt;$(MSBuildThisFileDirectory)AUTHORS" Pack="true" PackagePath="" />
   </ItemGroup>
-  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lite.Addins.CecilReflector' Or '$(MSBuildProjectName)' == 'mautil'">
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lite.Addins.CecilReflector' Or '$(MSBuildProjectName)' == 'addin-util'">
     <None Include="$(MSBuildThisFileDirectory)licenses/Mono.Cecil.txt" Pack="true" PackagePath="licenses/" />
   </ItemGroup>
-  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lite.Addins.Setup' Or '$(MSBuildProjectName)' == 'mautil'">
-    <None Include="$(MSBuildThisFileDirectory)licenses/SharpZipLib.txt;$(MSBuildThisFileDirectory)licenses/NuGet2.COPYRIGHT.txt" Pack="true" PackagePath="licenses/" />
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lite.Addins.Setup' Or '$(MSBuildProjectName)' == 'addin-util'">
+    <None Include="$(MSBuildThisFileDirectory)licenses/NuGet2.COPYRIGHT.txt" Pack="true" PackagePath="licenses/" />
   </ItemGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lite.Addins.Gui' Or '$(MSBuildProjectName)' == 'Lite.Addins.GuiGtk3'">
     <None Include="$(MSBuildThisFileDirectory)licenses/GtkSharp.txt;$(MSBuildThisFileDirectory)licenses/GtkSharp.AUTHORS" Pack="true" PackagePath="licenses/" />

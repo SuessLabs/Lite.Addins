@@ -1,4 +1,4 @@
-# Copyright 2025 Xeno Innovations, Inc
+# Copyright 2026 Xeno Innovations, Inc
 # Generic Template
 
 # Binary and Executables
@@ -54,6 +54,7 @@ bld/
 [Bb]in/
 [Oo]bj/
 [Ll]og/
+[Pp]ublish/
 .vs/
 
 # NuGet Packages
@@ -101,10 +102,10 @@ obj
 *policy*config
 *.pc
 *.dll
-Test/UnitTests/bin
-Test/UnitTests/obj
-Test/lib
-Test/tmp
+tests/UnitTests/bin
+tests/UnitTests/obj
+tests/lib
+tests/tmp
 packages
 
 # Ide stuff
@@ -115,14 +116,16 @@ packages
 /.vs
 
 # Generated stuff
-/mautil/mautil
-/mono-addins.spec
+/source/addin-util/addin-util
+/lite-addins.spec
 
 # Mac stuff
 .DS_Store
 
 # Autotools stuff
 Makefile
+!/examples/Makefile
+!/examples/*/Makefile
 Makefile.in
 /aclocal.m4
 /autom4te.cache

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\Package.props" />
+  <Import Project="..\..\TargetFrameworks.props" />
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Lite.Addins</AssemblyName>
+    <RootNamespace>Lite.Addins</RootNamespace>
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\..\lite-addins.snk</AssemblyOriginatorKeyFile>
+    <PackageId>Lite.Addins</PackageId>
+    <Description>Lite.Addins is a framework for creating extensible applications, and for creating add-ins which extend applications.</Description>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <DocumentationFile>..\..\bin\$(TargetFramework)\Lite.Addins.xml</DocumentationFile>
+    <DebugType>embedded</DebugType>
+    <NoWarn>1574;1591</NoWarn>
+    <ConsolePause>False</ConsolePause>
+    <OutputPath>..\..\bin</OutputPath>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="CustomConditionAttribute.cs" />
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Lite.Addins.Setup, PublicKey=0024000004800000140100000602000000240000525341310008000001000100896e82b8702047d4a1e8b04a15ddbd81051b4e5ddbc6f23eebae37570d0155e074a52e6ac6c15fd1ad38c2c4f894210e80852e3f1e09ef3c8374c58e019df93c95644aa955799610f011c35433dc06cd77911ef73f256e41a15a3f55c885e648d78083d46a442be234f18c6bad23929500952461f343a2d3f998272203b8618320dcf7a2e29d06cbc45ad96aa7bc1a5221e4e35c5b942debd614ff7da8ebc7ab78847e8b41f4f6c2e5c9c78c6b8f45023920b79edbc806581002317cd756ec40aaa010824c52585bfa9ff3de8b30528b7a4cff577a0282cf922c9d1ddec07cc0b77b5e20b0dd373976672414a62dc968780b2abbc52fd079c316974a28e2f6cc</_Parameter1>
+    </AssemblyAttribute>
+    
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Lite.Addins.SetupProcess, PublicKey=0024000004800000140100000602000000240000525341310008000001000100896e82b8702047d4a1e8b04a15ddbd81051b4e5ddbc6f23eebae37570d0155e074a52e6ac6c15fd1ad38c2c4f894210e80852e3f1e09ef3c8374c58e019df93c95644aa955799610f011c35433dc06cd77911ef73f256e41a15a3f55c885e648d78083d46a442be234f18c6bad23929500952461f343a2d3f998272203b8618320dcf7a2e29d06cbc45ad96aa7bc1a5221e4e35c5b942debd614ff7da8ebc7ab78847e8b41f4f6c2e5c9c78c6b8f45023920b79edbc806581002317cd756ec40aaa010824c52585bfa9ff3de8b30528b7a4cff577a0282cf922c9d1ddec07cc0b77b5e20b0dd373976672414a62dc968780b2abbc52fd079c316974a28e2f6cc</_Parameter1>
+    </AssemblyAttribute>
+    
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>UnitTests, PublicKey=0024000004800000140100000602000000240000525341310008000001000100896e82b8702047d4a1e8b04a15ddbd81051b4e5ddbc6f23eebae37570d0155e074a52e6ac6c15fd1ad38c2c4f894210e80852e3f1e09ef3c8374c58e019df93c95644aa955799610f011c35433dc06cd77911ef73f256e41a15a3f55c885e648d78083d46a442be234f18c6bad23929500952461f343a2d3f998272203b8618320dcf7a2e29d06cbc45ad96aa7bc1a5221e4e35c5b942debd614ff7da8ebc7ab78847e8b41f4f6c2e5c9c78c6b8f45023920b79edbc806581002317cd756ec40aaa010824c52585bfa9ff3de8b30528b7a4cff577a0282cf922c9d1ddec07cc0b77b5e20b0dd373976672414a62dc968780b2abbc52fd079c316974a28e2f6cc</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

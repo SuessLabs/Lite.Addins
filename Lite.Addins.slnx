@@ -1,0 +1,94 @@
+<Solution>
+  <Folder Name="/examples/" />
+  <Folder Name="/examples/HelloWorld/">
+    <Project Path="examples/HelloWorld/HelloWorld/HelloWorld.csproj" />
+    <Project Path="examples/HelloWorld/HelloWorldAddin/HelloWorldAddin.csproj" />
+  </Folder>
+  <Folder Name="/examples/HelloWorldWithManifest/">
+    <Project Path="examples/HelloWorldWithManifest/HelloWorld/HelloWorld.csproj" />
+    <Project Path="examples/HelloWorldWithManifest/HelloWorldAddin/HelloWorldAddin.csproj" />
+  </Folder>
+  <Folder Name="/examples/TextEditor/">
+    <Project Path="examples/TextEditor/TextEditor.CompilerService.CSharp/TextEditor.CompilerService.CSharp.csproj" />
+    <Project Path="examples/TextEditor/TextEditor.CompilerService/TextEditor.CompilerService.csproj" />
+    <Project Path="examples/TextEditor/TextEditor.Xml/TextEditor.Xml.csproj" />
+    <Project Path="examples/TextEditor/TextEditor/TextEditor.csproj" />
+    <Project Path="examples/TextEditor/TextEditorLib/TextEditorLib.csproj" />
+  </Folder>
+  <Folder Name="/examples/TextEditorSWF/">
+    <Project Path="examples/TextEditorSWF/DateAddin/DateAddin.csproj" />
+    <Project Path="examples/TextEditorSWF/SnippetsAddin/SnippetsAddin.csproj" />
+    <Project Path="examples/TextEditorSWF/TextEditorSWF/TextEditorSWF.csproj" />
+  </Folder>
+  <Folder Name="/examples/WriterService/">
+    <Project Path="examples/WriterService/WriterService.SampleExtender/WriterService.SampleExtender.csproj" />
+    <Project Path="examples/WriterService/WriterService/WriterService.csproj" />
+    <Project Path="examples/WriterService/WriterServiceHost/WriterServiceHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CommandExtension/CommandExtension.csproj" />
+    <Project Path="tests/FileContentExtension/FileContentExtension.csproj" />
+    <Project Path="tests/FileExtender/FileExtender.csproj" />
+    <Project Path="tests/GuiTester/GuiTester.csproj" />
+    <Project Path="tests/HelloWorldExtension/HelloWorldExtension.csproj" />
+    <Project Path="tests/SystemInfoExtension/SystemInfoExtension.csproj" />
+    <Project Path="tests/UnitTests/UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/MultiAssemblyAddin/">
+    <Project Path="tests/MultiAssemblyAddin/MultiAssemblyAddin.csproj" />
+    <Project Path="tests/MultiAssemblyAddin/OptionalModule/OptionalModule.csproj" />
+    <Project Path="tests/MultiAssemblyAddin/SecondAssembly/SecondAssembly.csproj" />
+  </Folder>
+  <Project Path="docs/docs.mdproj" Type="9344bdbb-3e7f-41fc-a0dd-8665d75ee146">
+    <BuildType Project="?" />
+    <Platform Project="?" />
+    <Build Project="false" />
+  </Project>
+  <Folder Name="/source/">
+    <Project Path="source/Lite.Addins.CecilReflector/Lite.Addins.CecilReflector.csproj" />
+    <Project Path="source/Lite.Addins.Gui/Lite.Addins.Gui.csproj" />
+    <Project Path="source/Lite.Addins.GuiGtk3/Lite.Addins.GuiGtk3.csproj" />
+    <Project Path="source/Lite.Addins.MSBuild/Lite.Addins.MSBuild.csproj" />
+    <Project Path="source/Lite.Addins.Setup/Lite.Addins.Setup.csproj" />
+    <Project Path="source/Lite.Addins/Lite.Addins.csproj" />
+    <Project Path="source/addin-util/addin-util.csproj" />
+  </Folder>
+  <Properties Name="MonoDevelopProperties">
+    <Property Name="        $0.ChangeLogPolicy" Value="$5" />
+    <Property Name="        $0.CSharpFormattingPolicy" Value="$7" />
+    <Property Name="        $0.DotNetNamingPolicy" Value="$1" />
+    <Property Name="        $0.StandardHeader" Value="$2" />
+    <Property Name="        $0.TextStylePolicy" Value="$6" />
+    <Property Name="        $0.VersionControlPolicy" Value="$4" />
+    <Property Name="        $1.DirectoryNamespaceAssociation" Value="Flat" />
+    <Property Name="        $1.ResourceNamePolicy" Value="FileName" />
+    <Property Name="        $2.Text" Value="@\n${FileName}\n \nAuthor:\n      ${AuthorName} &lt;${AuthorEmail}&gt;\n\nCopyright (c) ${Year} ${CopyrightHolder}\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the &quot;Software&quot;), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE." />
+    <Property Name="        $3.FileWidth" Value="80" />
+    <Property Name="        $3.IndentWidth" Value="8" />
+    <Property Name="        $3.TabWidth" Value="8" />
+    <Property Name="        $5.inheritsSet" Value="Mono" />
+    <Property Name="        $5.UpdateMode" Value="None" />
+    <Property Name="        $6.scope" Value="text/x-csharp" />
+    <Property Name="        $7.IndentSwitchSection" Value="False" />
+    <Property Name="        $7.NewLineForCatch" Value="False" />
+    <Property Name="        $7.NewLineForClausesInQuery" Value="False" />
+    <Property Name="        $7.NewLineForElse" Value="False" />
+    <Property Name="        $7.NewLineForFinally" Value="False" />
+    <Property Name="        $7.NewLineForMembersInAnonymousTypes" Value="False" />
+    <Property Name="        $7.NewLineForMembersInObjectInit" Value="False" />
+    <Property Name="        $7.NewLinesForBracesInAccessors" Value="False" />
+    <Property Name="        $7.NewLinesForBracesInAnonymousMethods" Value="False" />
+    <Property Name="        $7.NewLinesForBracesInAnonymousTypes" Value="False" />
+    <Property Name="        $7.NewLinesForBracesInControlBlocks" Value="False" />
+    <Property Name="        $7.NewLinesForBracesInLambdaExpressionBody" Value="False" />
+    <Property Name="        $7.NewLinesForBracesInObjectCollectionArrayInitializers" Value="False" />
+    <Property Name="        $7.NewLinesForBracesInProperties" Value="False" />
+    <Property Name="        $7.scope" Value="text/x-csharp" />
+    <Property Name="        $7.SpaceAfterMethodCallName" Value="True" />
+    <Property Name="        $7.SpaceBeforeOpenSquareBracket" Value="True" />
+    <Property Name="        $7.SpacingAfterMethodDeclarationName" Value="True" />
+    <Property Name="        defaultDeployTarget" Value="Directory" />
+    <Property Name="        name" Value="Lite.Addins" />
+    <Property Name="        Policies" Value="$0" />
+  </Properties>
+</Solution>

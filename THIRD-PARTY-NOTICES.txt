@@ -1,10 +1,15 @@
 Lite.Addins third-party notices
 
-Mono.Addins
------------
-Lite.Addins includes code and documentation from https://github.com/mono/mono-addins.
-See COPYING for the complete upstream MIT license and AUTHORS for
-upstream credits. The source retains its file-level copyright notices.
+Original Framework Attribution
+------------------------------
+
+Lite.Addins is derived from Mono.Addins, originally developed
+by Novell, Xamarin, Microsoft and other contributors.
+
+Original project: https://github.com/mono/mono-addins
+
+Inherited code and documentation remain subject to their
+original license terms. See COPYING and AUTHORS.
 
 Additional copyright notices in the inherited source include:
 
@@ -48,12 +53,6 @@ also includes MIT-licensed Microsoft CCI code.
 Copyright (c) Microsoft. All rights reserved.
 
 Source at https://github.com/jbevain/cecil/tree/0.11.6.
-
-SharpZipLib 1.4.2
------------------
-Lite.Addins.Setup references SharpZipLib. Lite.Addins.UtilTool bundles it.
-See licenses/SharpZipLib.txt for the MIT license and copyright notices.
-Source at https://github.com/icsharpcode/SharpZipLib/tree/v1.4.2.
 
 GtkSharp 3.24.24.95
 ------------------
