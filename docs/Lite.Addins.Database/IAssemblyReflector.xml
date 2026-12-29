@@ -6,8 +6,10 @@
   </AssemblyInfo>
   <Interfaces />
   <Docs>
-    <summary>To be added.</summary>
-    <remarks>To be added.</remarks>
+    <summary>Provides assembly metadata to the add-in scanner.</summary>
+    <remarks>The default implementation uses System.Reflection.Metadata to read assemblies and embedded manifests.
+    Override AddinFileSystemExtension.GetReflectorForFile to supply a custom implementation.
+    Treat the assembly, type and member objects returned by a reflector as opaque handles scoped to that reflector.</remarks>
   </Docs>
   <Members>
     <Member MemberName="GetAssemblyReferences">

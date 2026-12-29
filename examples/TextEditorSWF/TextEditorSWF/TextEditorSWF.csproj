@@ -81,7 +81,6 @@
     <EmbeddedResource Include="Icons\save.png" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\..\source\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj" />
     <ProjectReference Include="..\..\..\source\Lite.Addins\Lite.Addins.csproj" />
   </ItemGroup>
 </Project>

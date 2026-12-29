@@ -5,9 +5,6 @@
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)PACKAGE-LICENSE.txt;$(MSBuildThisFileDirectory)LICENSE;$(MSBuildThisFileDirectory)COPYING;$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt;$(MSBuildThisFileDirectory)AUTHORS" Pack="true" PackagePath="" />
   </ItemGroup>
-  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lite.Addins.CecilReflector' Or '$(MSBuildProjectName)' == 'addin-util'">
-    <None Include="$(MSBuildThisFileDirectory)licenses/Mono.Cecil.txt" Pack="true" PackagePath="licenses/" />
-  </ItemGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lite.Addins.Setup' Or '$(MSBuildProjectName)' == 'addin-util'">
     <None Include="$(MSBuildThisFileDirectory)licenses/NuGet2.COPYRIGHT.txt" Pack="true" PackagePath="licenses/" />
   </ItemGroup>
