@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 using System;
+using System.Buffers.Binary;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -27,9 +28,10 @@ internal sealed partial class MetadataReflector : IAssemblyReflector, IDisposabl
   private sealed class Image : IDisposable
   {
     public readonly string Path;
-    public readonly PEReader PE;
+    private readonly PEReader _pe;
     public readonly MetadataReader Reader;
-    public readonly AssemblyName Identity;
+    public readonly string Name;
+    public readonly string FullName;
     public readonly SignatureProvider Provider;
     public readonly Entity Assembly;
     private Dictionary<string, TypeDefinitionHandle> _types;
@@ -37,23 +39,25 @@ internal sealed partial class MetadataReflector : IAssemblyReflector, IDisposabl
     public Image(string path, MetadataReflector owner)
     {
       Path = path;
-      // Snapshot the file so scans don't lock an add-in during replacement.
+      // Snapshot only metadata so large embedded payloads stay off the scan path.
       using var input = File.OpenRead(path);
-      PE = new PEReader(input, PEStreamOptions.PrefetchEntireImage);
+      _pe = new PEReader(input, PEStreamOptions.PrefetchMetadata);
       try
       {
-        if (!PE.HasMetadata)
+        if (!_pe.HasMetadata)
           throw new BadImageFormatException("Missing managed metadata.", path);
-        Reader = PE.GetMetadataReader();
+        Reader = _pe.GetMetadataReader();
         if (!Reader.IsAssembly)
           throw new BadImageFormatException("Expected a managed assembly.", path);
-        Identity = Reader.GetAssemblyDefinition().GetAssemblyName();
+        var identity = Reader.GetAssemblyDefinition().GetAssemblyName();
+        Name = identity.Name;
+        FullName = identity.FullName;
         Assembly = new Entity(this, MetadataTokens.EntityHandle(TableIndex.Assembly, 1));
         Provider = new SignatureProvider(owner, this);
       }
       catch
       {
-        PE.Dispose();
+        _pe.Dispose();
         throw;
       }
     }
@@ -64,7 +68,7 @@ internal sealed partial class MetadataReflector : IAssemblyReflector, IDisposabl
       return _types.TryGetValue(name, out var handle) ? new Entity(this, handle) : null;
     }
 
-    public void Dispose() => PE.Dispose();
+    public void Dispose() => _pe.Dispose();
   }
 
   public void Initialize(IAssemblyLocator locator) => _locator = locator;
@@ -105,7 +109,7 @@ internal sealed partial class MetadataReflector : IAssemblyReflector, IDisposabl
     _images.Clear();
   }
 
-  public string GetAssemblyName(object assembly) => ((Image)assembly).Identity.Name;
+  public string GetAssemblyName(object assembly) => ((Image)assembly).Name;
 
   public IEnumerable GetAssemblyReferences(object asm)
   {
@@ -152,7 +156,7 @@ internal sealed partial class MetadataReflector : IAssemblyReflector, IDisposabl
   public object LoadAssemblyFromReference(object asmReference)
   {
     var image = Resolve((string)asmReference);
-    if (image == null || image.Identity.Name == "Lite.Addins")
+    if (image == null || image.Name == "Lite.Addins")
       return image;
 
     return image.Reader.AssemblyReferences.Any(h => image.Reader.StringComparer.Equals(
@@ -183,31 +187,53 @@ internal sealed partial class MetadataReflector : IAssemblyReflector, IDisposabl
       if (!image.Reader.StringComparer.Equals(resource.Name, resourceName))
         continue;
 
-      var directory = image.PE.PEHeaders.CorHeader.ResourcesDirectory;
-      var block = image.PE.GetSectionData(directory.RelativeVirtualAddress);
+      // Reopen only while copying this resource. Never mix a replacement module
+      // with offsets from the previous scan, or keep a file lock on the result.
+      using var input = File.OpenRead(image.Path);
+      using var pe = new PEReader(input, PEStreamOptions.LeaveOpen);
+      var reader = pe.GetMetadataReader();
+      if (reader.GetGuid(reader.GetModuleDefinition().Mvid) !=
+          image.Reader.GetGuid(image.Reader.GetModuleDefinition().Mvid))
+        throw new IOException("Assembly changed during discovery: " + image.Path);
 
-      if (directory.Size > block.Length || resource.Offset > directory.Size - sizeof(int))
+      var headers = pe.PEHeaders;
+      var directory = headers.CorHeader.ResourcesDirectory;
+      if (directory.Size < sizeof(int) || resource.Offset > directory.Size - sizeof(int) ||
+          !headers.TryGetDirectoryOffset(directory, out int start) ||
+          start < 0 || directory.Size > input.Length - start)
         throw new BadImageFormatException("Invalid managed resource offset.");
 
-      int offset = (int)resource.Offset;
-      var data = block.GetReader(offset, directory.Size - offset);
-      int length = data.ReadInt32();
+      var section = headers.SectionHeaders[headers.GetContainingSectionIndex(directory.RelativeVirtualAddress)];
+      if (directory.Size > Math.Min(section.SizeOfRawData, section.VirtualSize) -
+          (directory.RelativeVirtualAddress - section.VirtualAddress))
+        throw new BadImageFormatException("Invalid managed resource directory.");
 
-      if (length < 0 || length > data.RemainingBytes)
+      input.Position = start + resource.Offset;
+      Span<byte> prefix = stackalloc byte[sizeof(int)];
+      input.ReadExactly(prefix);
+      int length = BinaryPrimitives.ReadInt32LittleEndian(prefix);
+      if (length < 0 || length > directory.Size - resource.Offset - sizeof(int))
         throw new BadImageFormatException("Invalid managed resource length.");
 
-      return new MemoryStream(data.ReadBytes(length), writable: false);
+      var bytes = new byte[length];
+      input.ReadExactly(bytes);
+      return new MemoryStream(bytes, writable: false);
     }
 
     throw new InvalidOperationException("Resource not found: " + resourceName);
   }
 
-  public IEnumerable GetAssemblyTypes(object asm)
+  public IEnumerable GetAssemblyTypes(object asm) => GetAssemblyTypes(asm, attributedOnly: false);
+
+  internal IEnumerable GetAssemblyTypes(object asm, bool attributedOnly)
   {
     var image = (Image)asm;
     foreach (var handle in image.Reader.TypeDefinitions)
-      if (!image.Reader.GetTypeDefinition(handle).IsNested)
+    {
+      var type = image.Reader.GetTypeDefinition(handle);
+      if (!type.IsNested && (!attributedOnly || type.GetCustomAttributes().Count != 0))
         yield return new Entity(image, handle);
+    }
   }
 
   public object GetType(object asm, string typeName) => ((Image)asm).Find(typeName);
@@ -225,19 +251,19 @@ internal sealed partial class MetadataReflector : IAssemblyReflector, IDisposabl
   }
 
   public string GetTypeAssemblyQualifiedName(object type) =>
-    GetTypeFullName(type) + ", " + ((Entity)type).Image.Identity.FullName;
+    GetTypeFullName(type) + ", " + ((Entity)type).Image.FullName;
 
   private Entity? Find(Image image, TypeName type)
   {
-    if (type.Assembly != image.Identity.FullName)
+    if (type.Assembly != image.FullName)
       image = Resolve(type.Assembly);
     return image?.Find(type.DefinitionName ?? type.Name);
   }
 
   private IEnumerable<Entity> Hierarchy(Entity current)
   {
-    var seen = new HashSet<Entity>();
-    while (seen.Add(current))
+    HashSet<Entity> seen = null;
+    while (true)
     {
       yield return current;
       if (current.Handle.Kind != HandleKind.TypeDefinition || current.Definition.BaseType.IsNil)
@@ -247,6 +273,9 @@ internal sealed partial class MetadataReflector : IAssemblyReflector, IDisposabl
       if (parent.Name == "System.Object" || Find(current.Image, parent) is not Entity next)
         yield break;
 
+      seen ??= new HashSet<Entity> { current };
+      if (!seen.Add(next))
+        yield break;
       current = next;
     }
   }

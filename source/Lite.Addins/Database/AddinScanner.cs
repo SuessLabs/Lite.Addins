@@ -808,7 +808,11 @@ internal class AddinScanner : IDisposable
 
     // Get extensions or extension points applied to types
 
-    foreach (object t in reflector.GetAssemblyTypes(asm))
+    // All type-level queries below use directly declared attributes only.
+    var candidates = reflector is MetadataReflector metadata
+      ? metadata.GetAssemblyTypes(asm, attributedOnly: true)
+      : reflector.GetAssemblyTypes(asm);
+    foreach (object t in candidates)
     {
       string typeFullName = reflector.GetTypeFullName(t);
       string typeQualifiedName = reflector.GetTypeAssemblyQualifiedName(t);
