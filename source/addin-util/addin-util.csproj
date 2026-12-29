@@ -42,8 +42,5 @@
   <ItemGroup>
     <ProjectReference Include="..\Lite.Addins\Lite.Addins.csproj" />
     <ProjectReference Include="..\Lite.Addins.Setup\Lite.Addins.Setup.csproj" />
-    <ProjectReference Include="..\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj">
-        <Private>True</Private>
-    </ProjectReference>
   </ItemGroup>
 </Project>

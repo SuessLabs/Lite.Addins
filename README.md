@@ -21,15 +21,25 @@ The main features of [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) are
 
 ## NuGet Packages
 
-For an application that discovers add-ins, install both packages in the host project.
+Install the core package in the host project. It includes add-in discovery
+for .NET 8, 10 and 11.
 
 ```powershell
 dotnet add package Lite.Addins
-dotnet add package Lite.Addins.CecilReflector
 ```
 
 * `Lite.Addins.Setup` manages add-in packages and repositories.
 * `Lite.Addins.Gui` and `Lite.Addins.GuiGtk3` provide GTK interfaces.
+
+### Upgrading an existing host
+
+Remove references to `Lite.Addins.CecilReflector` and clean the host's build
+output. Lite.Addins now reads attributes and embedded manifests with
+`System.Reflection.Metadata` before loading add-ins for activation. Existing
+add-in declarations and `IAssemblyReflector` implementations can stay in place.
+If your own code uses Mono.Cecil directly, declare that dependency separately.
+
+Only scan and run add-ins you trust. Metadata inspection does not sandbox add-ins.
 
 ## Manage add-ins with `addin-util`
 

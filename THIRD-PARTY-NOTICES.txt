@@ -43,17 +43,6 @@ Copyright (c) 2010-2014 Outercurve Foundation
 See LICENSE for Apache License 2.0 and licenses/NuGet2.COPYRIGHT.txt for
 the upstream copyright notice. Source at https://github.com/NuGet/NuGet2.
 
-Mono.Cecil 0.11.6
-----------------
-Lite.Addins.CecilReflector references Mono.Cecil. Lite.Addins.UtilTool
-bundles Mono.Cecil and its Mdb, Pdb, and Rocks assemblies. The MIT license
-and copyright notices are in licenses/Mono.Cecil.txt. The Pdb assembly
-also includes MIT-licensed Microsoft CCI code.
-
-Copyright (c) Microsoft. All rights reserved.
-
-Source at https://github.com/jbevain/cecil/tree/0.11.6.
-
 GtkSharp 3.24.24.95
 ------------------
 Lite.Addins.Gui and Lite.Addins.GuiGtk3 reference GtkSharp and its related

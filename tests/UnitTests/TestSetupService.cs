@@ -2,8 +2,10 @@
 // TestSetupService.cs
 //
 // Author:
-//       Lluis Sanchez Gual <lluis@novell.com>
+//  Damian Suess
+//  Lluis Sanchez Gual <lluis@novell.com>
 //
+// Copyright (c) 2026 Xeno Innovations, Inc (https://xenoinnovations.com)
 // Copyright (c) 2011 Novell, Inc (http://www.novell.com)
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -31,278 +33,288 @@ using Lite.Addins;
 using System.IO;
 using System.Globalization;
 
-namespace UnitTests
+namespace UnitTests;
+
+[TestFixture]
+public class TestSetupService : TestBase
 {
-  [TestFixture]
-  public class TestSetupService: TestBase
+  private SetupService _setup;
+  private string _addinsDir;
+  private string _repoDir;
+  private string _repoExtrasDir;
+  private string _baseDir;
+  private ConsoleProgressStatus _monitor;
+  private bool _repoBuilt;
+  private string _repoUrl;
+  private string _repoBaseUrl;
+
+  [SetUp]
+  public void TestSetup()
   {
-    SetupService _setup;
-    string _addinsDir;
-    string _repoDir;
-    string _repoExtrasDir;
-    string _baseDir;
-    ConsoleProgressStatus _monitor;
-    bool _repoBuilt;
-    string _repoUrl;
-    string _repoBaseUrl;
+    _setup = new SetupService();
+    _baseDir = Path.GetDirectoryName(typeof(TestBase).Assembly.Location);
+    _addinsDir = Path.Combine(_baseDir, "AddinFixtures");
 
-    [SetUp]
-    public void TestSetup ()
-    {
-      _setup = new SetupService ();
-      _baseDir = Path.GetDirectoryName (typeof(TestBase).Assembly.Location);
-      _addinsDir = Path.Combine (_baseDir, "AddinFixtures");
+    _repoDir = Path.Combine(TempDir, "repo");
+    _repoExtrasDir = Path.Combine(_repoDir, "extras");
+    _monitor = new ConsoleProgressStatus(true);
 
-      _repoDir = Path.Combine (TempDir, "repo");
-      _repoExtrasDir = Path.Combine (_repoDir,"extras");
-      _monitor = new ConsoleProgressStatus (true);
+    _repoBaseUrl = new Uri(_repoDir).ToString();
+    _repoUrl = new Uri(Path.Combine(_repoDir, "main.mrep")).ToString();
+  }
 
-      _repoBaseUrl = new Uri (_repoDir).ToString ();
-      _repoUrl = new Uri (Path.Combine (_repoDir, "main.mrep")).ToString ();
-    }
+  [Test]
+  public void GenerateIdBeforeFirstRegistryUpdate()
+  {
+    string path = Path.Combine(TempDir, "empty-registry");
+    Directory.CreateDirectory(path);
+    string file = Path.Combine(path, "Greeting.addin.xml");
+    File.WriteAllText(file, "<Addin version=\"1.0\" />");
+    using var registry = new AddinRegistry(path);
+    var description = registry.GetAddinDescription(_monitor, file);
+    Assert.That(description.LocalId, Is.EqualTo("__Greeting"));
+  }
 
-    [Test]
-    public void AddinPackageCreation ()
-    {
-      _repoBuilt = false;
-      if (Directory.Exists (_repoDir))
-        Directory.Delete (_repoDir, true);
-      Directory.CreateDirectory (_repoDir);
-      Directory.CreateDirectory (_repoExtrasDir);
+  [Test]
+  public void AddinPackageCreation()
+  {
+    _repoBuilt = false;
+    if (Directory.Exists(_repoDir))
+      Directory.Delete(_repoDir, true);
+    Directory.CreateDirectory(_repoDir);
+    Directory.CreateDirectory(_repoExtrasDir);
 
-      string asm = Path.Combine (_baseDir, "SimpleApp.addin.xml");
-      string[] p = _setup.BuildPackage (_monitor, _repoDir, asm);
-      Assert.IsTrue (File.Exists (p[0]));
+    string asm = Path.Combine(_baseDir, "SimpleApp.addin.xml");
+    string[] p = _setup.BuildPackage(_monitor, _repoDir, asm);
+    Assert.IsTrue(File.Exists(p[0]));
 
-      asm = Path.Combine (_addinsDir, "HelloWorldExtension.dll");
-      p = _setup.BuildPackage (_monitor, _repoDir, asm);
-      Assert.IsTrue (File.Exists (p[0]));
+    asm = Path.Combine(_addinsDir, "HelloWorldExtension.dll");
+    p = _setup.BuildPackage(_monitor, _repoDir, asm);
+    Assert.IsTrue(File.Exists(p[0]));
 
-      asm = Path.Combine (_addinsDir, "CommandExtension.addin.xml");
-      p = _setup.BuildPackage (_monitor, _repoDir, asm);
-      Assert.IsTrue (File.Exists (p[0]));
+    asm = Path.Combine(_addinsDir, "CommandExtension.addin.xml");
+    p = _setup.BuildPackage(_monitor, _repoDir, asm);
+    Assert.IsTrue(File.Exists(p[0]));
 
-      asm = Path.Combine (_addinsDir, "SystemInfoExtension.addin.xml");
-      p = _setup.BuildPackage (_monitor, _repoDir, asm);
-      Assert.IsTrue (File.Exists (p[0]));
+    asm = Path.Combine(_addinsDir, "SystemInfoExtension.addin.xml");
+    p = _setup.BuildPackage(_monitor, _repoDir, asm);
+    Assert.IsTrue(File.Exists(p[0]));
 
-      asm = Path.Combine (_addinsDir, "MultiAssemblyAddin.dll");
-      p = _setup.BuildPackage (_monitor, _repoDir, asm);
-      Assert.IsTrue (File.Exists (p[0]));
+    asm = Path.Combine(_addinsDir, "MultiAssemblyAddin.dll");
+    p = _setup.BuildPackage(_monitor, _repoDir, asm);
+    Assert.IsTrue(File.Exists(p[0]));
 
-      string extras = Path.Combine (_addinsDir, "extras");
-      asm = Path.Combine (extras, "ExtraExtender.addin.xml");
-      p = _setup.BuildPackage (_monitor, _repoDir, asm);
-      Assert.IsTrue (File.Exists (p[0]));
+    string extras = Path.Combine(_addinsDir, "extras");
+    asm = Path.Combine(extras, "ExtraExtender.addin.xml");
+    p = _setup.BuildPackage(_monitor, _repoDir, asm);
+    Assert.IsTrue(File.Exists(p[0]));
 
-      asm = Path.Combine (extras, "FileContentExtension.addin.xml");
-      p = _setup.BuildPackage (_monitor, _repoDir, asm);
-      Assert.IsTrue (File.Exists (p[0]));
-    }
+    asm = Path.Combine(extras, "FileContentExtension.addin.xml");
+    p = _setup.BuildPackage(_monitor, _repoDir, asm);
+    Assert.IsTrue(File.Exists(p[0]));
+  }
 
-    public void InitRepository ()
-    {
-      if (_repoBuilt)
-        return;
+  public void InitRepository()
+  {
+    if (_repoBuilt)
+      return;
 
-      if (Directory.Exists (_repoDir))
-        Directory.Delete (_repoDir, true);
-      Directory.CreateDirectory (_repoDir);
-      Directory.CreateDirectory (_repoExtrasDir);
+    if (Directory.Exists(_repoDir))
+      Directory.Delete(_repoDir, true);
+    Directory.CreateDirectory(_repoDir);
+    Directory.CreateDirectory(_repoExtrasDir);
 
-      string asm = Path.Combine (_baseDir, "SimpleApp.addin.xml");
-      _setup.BuildPackage (_monitor, _repoDir, asm);
+    string asm = Path.Combine(_baseDir, "SimpleApp.addin.xml");
+    _setup.BuildPackage(_monitor, _repoDir, asm);
 
-      asm = Path.Combine (_addinsDir, "HelloWorldExtension.dll");
-      _setup.BuildPackage (_monitor, _repoDir, asm);
+    asm = Path.Combine(_addinsDir, "HelloWorldExtension.dll");
+    _setup.BuildPackage(_monitor, _repoDir, asm);
 
-      asm = Path.Combine (_addinsDir, "CommandExtension.addin.xml");
-      _setup.BuildPackage (_monitor, _repoDir, asm);
+    asm = Path.Combine(_addinsDir, "CommandExtension.addin.xml");
+    _setup.BuildPackage(_monitor, _repoDir, asm);
 
-      asm = Path.Combine (_addinsDir, "SystemInfoExtension.addin.xml");
-      _setup.BuildPackage (_monitor, _repoDir, asm);
+    asm = Path.Combine(_addinsDir, "SystemInfoExtension.addin.xml");
+    _setup.BuildPackage(_monitor, _repoDir, asm);
 
-      asm = Path.Combine (_addinsDir, "MultiAssemblyAddin.dll");
-      _setup.BuildPackage (_monitor, _repoDir, asm);
+    asm = Path.Combine(_addinsDir, "MultiAssemblyAddin.dll");
+    _setup.BuildPackage(_monitor, _repoDir, asm);
 
-      string extras = Path.Combine (_addinsDir, "extras");
-      asm = Path.Combine (extras, "ExtraExtender.addin.xml");
-      _setup.BuildPackage (_monitor, _repoExtrasDir, asm);
+    string extras = Path.Combine(_addinsDir, "extras");
+    asm = Path.Combine(extras, "ExtraExtender.addin.xml");
+    _setup.BuildPackage(_monitor, _repoExtrasDir, asm);
 
-      asm = Path.Combine (extras, "FileContentExtension.addin.xml");
-      _setup.BuildPackage (_monitor, _repoExtrasDir, asm);
+    asm = Path.Combine(extras, "FileContentExtension.addin.xml");
+    _setup.BuildPackage(_monitor, _repoExtrasDir, asm);
 
-      _repoBuilt = true;
-    }
+    _repoBuilt = true;
+  }
 
-    [Test]
-    public void BuildRepository ()
-    {
-      InitRepository ();
-      _setup.BuildRepository (_monitor, _repoDir);
+  [Test]
+  public void BuildRepository()
+  {
+    InitRepository();
+    _setup.BuildRepository(_monitor, _repoDir);
 
-      Assert.IsTrue (File.Exists (Path.Combine (_repoDir, "main.mrep")));
-      Assert.IsTrue (File.Exists (Path.Combine (_repoDir, "root.mrep")));
-      Assert.IsTrue (File.Exists (Path.Combine (_repoExtrasDir, "main.mrep")));
-    }
+    Assert.IsTrue(File.Exists(Path.Combine(_repoDir, "main.mrep")));
+    Assert.IsTrue(File.Exists(Path.Combine(_repoDir, "root.mrep")));
+    Assert.IsTrue(File.Exists(Path.Combine(_repoExtrasDir, "main.mrep")));
+  }
 
-    [Test]
-    public void ManageRepository ()
-    {
-      // Register without .mrep reference
-      var ar = _setup.Repositories.RegisterRepository (_monitor, _repoBaseUrl, false);
-      Assert.IsTrue (ar.Enabled);
-      Assert.AreEqual (_repoUrl, ar.Url);
-      Assert.IsTrue (_setup.Repositories.ContainsRepository (_repoUrl));
+  [Test]
+  public void ManageRepository()
+  {
+    // Register without .mrep reference
+    var ar = _setup.Repositories.RegisterRepository(_monitor, _repoBaseUrl, false);
+    Assert.IsTrue(ar.Enabled);
+    Assert.AreEqual(_repoUrl, ar.Url);
+    Assert.IsTrue(_setup.Repositories.ContainsRepository(_repoUrl));
 
-      _setup.Repositories.RemoveRepository (_repoUrl);
-      Assert.IsFalse (_setup.Repositories.ContainsRepository (_repoUrl));
+    _setup.Repositories.RemoveRepository(_repoUrl);
+    Assert.IsFalse(_setup.Repositories.ContainsRepository(_repoUrl));
 
-      // Register with .mrep reference
-      ar = _setup.Repositories.RegisterRepository (_monitor, _repoUrl, false);
-      Assert.IsTrue (ar.Enabled);
-      Assert.AreEqual (_repoUrl, ar.Url);
-      Assert.IsTrue (_setup.Repositories.ContainsRepository (_repoUrl));
+    // Register with .mrep reference
+    ar = _setup.Repositories.RegisterRepository(_monitor, _repoUrl, false);
+    Assert.IsTrue(ar.Enabled);
+    Assert.AreEqual(_repoUrl, ar.Url);
+    Assert.IsTrue(_setup.Repositories.ContainsRepository(_repoUrl));
 
-      var reps = _setup.Repositories.GetRepositories ();
-      Assert.AreEqual (1, reps.Length);
-      Assert.IsTrue (reps[0].Enabled);
-      Assert.AreEqual (_repoUrl, reps[0].Url);
+    var reps = _setup.Repositories.GetRepositories();
+    Assert.AreEqual(1, reps.Length);
+    Assert.IsTrue(reps[0].Enabled);
+    Assert.AreEqual(_repoUrl, reps[0].Url);
 
-      _setup.Repositories.RemoveRepository (_repoUrl);
-      Assert.IsFalse (_setup.Repositories.ContainsRepository (_repoUrl));
-    }
+    _setup.Repositories.RemoveRepository(_repoUrl);
+    Assert.IsFalse(_setup.Repositories.ContainsRepository(_repoUrl));
+  }
 
-    [Test]
-    public void QueryRepository ()
-    {
-      InitRepository ();
-      _setup.BuildRepository (_monitor, _repoDir);
-      _setup.Repositories.RegisterRepository (_monitor, _repoUrl, true);
+  [Test]
+  public void QueryRepository()
+  {
+    InitRepository();
+    _setup.BuildRepository(_monitor, _repoDir);
+    _setup.Repositories.RegisterRepository(_monitor, _repoUrl, true);
 
-      var addins = _setup.Repositories.GetAvailableAddins ();
-      Assert.AreEqual (7, addins.Length);
+    var addins = _setup.Repositories.GetAvailableAddins();
+    Assert.AreEqual(7, addins.Length);
 
-      var oldc = System.Threading.Thread.CurrentThread.CurrentCulture;
-      System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("ca-ES");
+    var oldc = System.Threading.Thread.CurrentThread.CurrentCulture;
+    System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("ca-ES");
 
-//      CheckAddin (addins, "", "", "0.0.0.0", "", "", "", "", "", "");
-      CheckAddin (addins, "SimpleApp.CommandExtension,0.1.0", "SimpleApp", "0.1.0", "", "CommandExtension", "SimpleApp/Extensions", "Lluis Sanchez", "GPL", "CommandExtension");
-      CheckAddin (addins, "SimpleApp.Core,0.1.0", "SimpleApp", "0.1.0", "", "Una aplicació simple", "SimpleApp", "Lluis Sanchez", "GPL", "SimpleApp description");
-      CheckProperties (addins, "SimpleApp.Core,0.1.0", "Prop1", "Val1Cat", "Prop2", "Val2Cat");
-      CheckAddin (addins, "SimpleApp.HelloWorldExtension,0.1.0", "SimpleApp", "0.1.0", "", "SimpleApp.HelloWorldExtension", "", "", "", "");
-      CheckAddin (addins, "SimpleApp.SystemInfoExtension,0.1.0", "SimpleApp", "0.1.0", "", "SystemInfoExtension", "SimpleApp/Extensions", "Lluis Sanchez", "GPL", "SystemInfoExtension");
-      CheckAddin (addins, "SimpleApp.ExtraExtender,0.1.0", "SimpleApp", "0.1.0", "", "SimpleApp.ExtraExtender", "", "", "", "");
-      CheckAddin (addins, "SimpleApp.FileContentExtension,0.1.0", "SimpleApp", "0.1.0", "", "FileContentExtension", "SimpleApp/Extensions", "Lluis Sanchez", "GPL", "FileContentExtension");
+    //      CheckAddin (addins, "", "", "0.0.0.0", "", "", "", "", "", "");
+    CheckAddin(addins, "SimpleApp.CommandExtension,0.1.0", "SimpleApp", "0.1.0", "", "CommandExtension", "SimpleApp/Extensions", "Lluis Sanchez", "GPL", "CommandExtension");
+    CheckAddin(addins, "SimpleApp.Core,0.1.0", "SimpleApp", "0.1.0", "", "Una aplicació simple", "SimpleApp", "Lluis Sanchez", "GPL", "SimpleApp description");
+    CheckProperties(addins, "SimpleApp.Core,0.1.0", "Prop1", "Val1Cat", "Prop2", "Val2Cat");
+    CheckAddin(addins, "SimpleApp.HelloWorldExtension,0.1.0", "SimpleApp", "0.1.0", "", "SimpleApp.HelloWorldExtension", "", "", "", "");
+    CheckAddin(addins, "SimpleApp.SystemInfoExtension,0.1.0", "SimpleApp", "0.1.0", "", "SystemInfoExtension", "SimpleApp/Extensions", "Lluis Sanchez", "GPL", "SystemInfoExtension");
+    CheckAddin(addins, "SimpleApp.ExtraExtender,0.1.0", "SimpleApp", "0.1.0", "", "SimpleApp.ExtraExtender", "", "", "", "");
+    CheckAddin(addins, "SimpleApp.FileContentExtension,0.1.0", "SimpleApp", "0.1.0", "", "FileContentExtension", "SimpleApp/Extensions", "Lluis Sanchez", "GPL", "FileContentExtension");
 
-      System.Threading.Thread.CurrentThread.CurrentCulture = oldc;
-      _setup.Repositories.RemoveRepository (_repoUrl);
-    }
+    System.Threading.Thread.CurrentThread.CurrentCulture = oldc;
+    _setup.Repositories.RemoveRepository(_repoUrl);
+  }
 
-    void CheckAddin (IAddinRepositoryEntry[] areps, string id, string ns, string version, string compat, string name, string category, string author, string copyright, string desc)
-    {
-      IAddinRepositoryEntry arep = areps.FirstOrDefault (a => a.Addin.Id == id);
-      Assert.IsNotNull (arep, "Add-in " + id + " not found");
-      Assert.AreEqual (id, arep.Addin.Id);
-      Assert.AreEqual (ns, arep.Addin.Namespace);
-      Assert.AreEqual (version, arep.Addin.Version);
-      Assert.AreEqual (compat, arep.Addin.BaseVersion);
-      Assert.AreEqual (name, arep.Addin.Name);
-      Assert.AreEqual (category, arep.Addin.Category);
-      Assert.AreEqual (author, arep.Addin.Author);
-      Assert.AreEqual (copyright, arep.Addin.Copyright);
-      Assert.AreEqual (desc, arep.Addin.Description);
-    }
+  private void CheckAddin(IAddinRepositoryEntry[] areps, string id, string ns, string version, string compat, string name, string category, string author, string copyright, string desc)
+  {
+    IAddinRepositoryEntry arep = areps.FirstOrDefault(a => a.Addin.Id == id);
+    Assert.IsNotNull(arep, "Add-in " + id + " not found");
+    Assert.AreEqual(id, arep.Addin.Id);
+    Assert.AreEqual(ns, arep.Addin.Namespace);
+    Assert.AreEqual(version, arep.Addin.Version);
+    Assert.AreEqual(compat, arep.Addin.BaseVersion);
+    Assert.AreEqual(name, arep.Addin.Name);
+    Assert.AreEqual(category, arep.Addin.Category);
+    Assert.AreEqual(author, arep.Addin.Author);
+    Assert.AreEqual(copyright, arep.Addin.Copyright);
+    Assert.AreEqual(desc, arep.Addin.Description);
+  }
 
-    void CheckProperties (IAddinRepositoryEntry[] areps, string id, params string[] props)
-    {
-      IAddinRepositoryEntry arep = areps.FirstOrDefault (a => a.Addin.Id == id);
-      for (int n=0; n<props.Length; n+=2)
-        Assert.AreEqual (props[n+1], arep.Addin.Properties.GetPropertyValue (props[n]));
-    }
+  private void CheckProperties(IAddinRepositoryEntry[] areps, string id, params string[] props)
+  {
+    IAddinRepositoryEntry arep = areps.FirstOrDefault(a => a.Addin.Id == id);
+    for (int n = 0; n < props.Length; n += 2)
+      Assert.AreEqual(props[n + 1], arep.Addin.Properties.GetPropertyValue(props[n]));
+  }
 
-    [Test]
-    public void GetSupportFile ()
-    {
-      InitRepository ();
-      _setup.BuildRepository (_monitor, _repoDir);
-      _setup.Repositories.RegisterRepository (_monitor, _repoUrl, true);
+  [Test]
+  public void GetSupportFile()
+  {
+    InitRepository();
+    _setup.BuildRepository(_monitor, _repoDir);
+    _setup.Repositories.RegisterRepository(_monitor, _repoUrl, true);
 
-      IAddinRepositoryEntry arep = _setup.Repositories.GetAvailableAddin ("SimpleApp.Core", "0.1.0")[0];
-      IAsyncResult res = arep.BeginDownloadSupportFile (arep.Addin.Properties.GetPropertyValue ("Prop3"), null, null);
-      Stream s = arep.EndDownloadSupportFile (res);
-      StreamReader sr = new StreamReader (s);
-      Assert.AreEqual ("Some support file", sr.ReadToEnd ());
-      sr.Close ();
+    IAddinRepositoryEntry arep = _setup.Repositories.GetAvailableAddin("SimpleApp.Core", "0.1.0")[0];
+    IAsyncResult res = arep.BeginDownloadSupportFile(arep.Addin.Properties.GetPropertyValue("Prop3"), null, null);
+    Stream s = arep.EndDownloadSupportFile(res);
+    StreamReader sr = new StreamReader(s);
+    Assert.AreEqual("Some support file", sr.ReadToEnd());
+    sr.Close();
 
-      _setup.Repositories.RemoveRepository (_repoUrl);
-    }
+    _setup.Repositories.RemoveRepository(_repoUrl);
+  }
 
-    [Test]
-    public void UpgradeCoreAddin ()
-    {
-      InitRepository ();
-      CreateTestPackage ("10.3");
-      CreateTestPackage ("10.4");
+  [Test]
+  public void UpgradeCoreAddin()
+  {
+    InitRepository();
+    CreateTestPackage("10.3");
+    CreateTestPackage("10.4");
 
-      ExtensionNodeList list = AddinManager.GetExtensionNodes ("/SimpleApp/InstallUninstallTest");
-      Assert.AreEqual (1, list.Count);
-      Assert.AreEqual ("10.2", ((ItemSetNode)list[0]).Label);
+    ExtensionNodeList list = AddinManager.GetExtensionNodes("/SimpleApp/InstallUninstallTest");
+    Assert.AreEqual(1, list.Count);
+    Assert.AreEqual("10.2", ((ItemSetNode)list[0]).Label);
 
-      Addin adn = AddinManager.Registry.GetAddin ("SimpleApp.AddRemoveTest,10.2");
-      Assert.IsTrue (adn.Enabled);
-      Assert.IsFalse (adn.Description.CanUninstall); // Core add-in can't be uninstalled
+    Addin adn = AddinManager.Registry.GetAddin("SimpleApp.AddRemoveTest,10.2");
+    Assert.IsTrue(adn.Enabled);
+    Assert.IsFalse(adn.Description.CanUninstall); // Core add-in can't be uninstalled
 
-      _setup.Repositories.RegisterRepository (_monitor, _repoUrl, true);
+    _setup.Repositories.RegisterRepository(_monitor, _repoUrl, true);
 
-      var pkg = _setup.Repositories.GetAvailableAddinUpdates ("SimpleApp.AddRemoveTest", RepositorySearchFlags.LatestVersionsOnly).FirstOrDefault ();
-      Assert.IsNotNull (pkg);
-      Assert.AreEqual ("SimpleApp.AddRemoveTest,10.4", pkg.Addin.Id);
+    var pkg = _setup.Repositories.GetAvailableAddinUpdates("SimpleApp.AddRemoveTest", RepositorySearchFlags.LatestVersionsOnly).FirstOrDefault();
+    Assert.IsNotNull(pkg);
+    Assert.AreEqual("SimpleApp.AddRemoveTest,10.4", pkg.Addin.Id);
 
-      // Install the add-in
+    // Install the add-in
 
-      _setup.Install (new ConsoleProgressStatus (true), pkg);
+    _setup.Install(new ConsoleProgressStatus(true), pkg);
 
-      adn = AddinManager.Registry.GetAddin ("SimpleApp.AddRemoveTest,10.2");
-      Assert.IsFalse (adn.Enabled);
+    adn = AddinManager.Registry.GetAddin("SimpleApp.AddRemoveTest,10.2");
+    Assert.IsFalse(adn.Enabled);
 
-      list = AddinManager.GetExtensionNodes ("/SimpleApp/InstallUninstallTest");
-      Assert.AreEqual (1, list.Count);
-      Assert.AreEqual ("10.4", ((ItemSetNode)list[0]).Label);
+    list = AddinManager.GetExtensionNodes("/SimpleApp/InstallUninstallTest");
+    Assert.AreEqual(1, list.Count);
+    Assert.AreEqual("10.4", ((ItemSetNode)list[0]).Label);
 
-      adn = AddinManager.Registry.GetAddin ("SimpleApp.AddRemoveTest");
-      Assert.IsTrue (adn.Enabled);
-      Assert.IsTrue (adn.Description.CanUninstall);
+    adn = AddinManager.Registry.GetAddin("SimpleApp.AddRemoveTest");
+    Assert.IsTrue(adn.Enabled);
+    Assert.IsTrue(adn.Description.CanUninstall);
 
-      // Uninstall the add-in
+    // Uninstall the add-in
 
-      _setup.Uninstall (new ConsoleProgressStatus (true), "SimpleApp.AddRemoveTest,10.4");
+    _setup.Uninstall(new ConsoleProgressStatus(true), "SimpleApp.AddRemoveTest,10.4");
 
-      list = AddinManager.GetExtensionNodes ("/SimpleApp/InstallUninstallTest");
-      Assert.AreEqual (0, list.Count);
+    list = AddinManager.GetExtensionNodes("/SimpleApp/InstallUninstallTest");
+    Assert.AreEqual(0, list.Count);
 
-      adn = AddinManager.Registry.GetAddin ("SimpleApp.AddRemoveTest");
-      Assert.IsFalse (adn.Enabled);
+    adn = AddinManager.Registry.GetAddin("SimpleApp.AddRemoveTest");
+    Assert.IsFalse(adn.Enabled);
 
-      adn.Enabled = true;
+    adn.Enabled = true;
 
-      list = AddinManager.GetExtensionNodes ("/SimpleApp/InstallUninstallTest");
-      Assert.AreEqual (1, list.Count);
-      Assert.AreEqual ("10.2", ((ItemSetNode)list[0]).Label);
-    }
+    list = AddinManager.GetExtensionNodes("/SimpleApp/InstallUninstallTest");
+    Assert.AreEqual(1, list.Count);
+    Assert.AreEqual("10.2", ((ItemSetNode)list[0]).Label);
+  }
 
-    void CreateTestPackage (string newVersion)
-    {
-      string file = AddinManager.CurrentAddin.GetFilePath (Path.Combine ("SampleAddins","AddRemoveTest1.addin.xml"));
-      string txt = File.ReadAllText (file);
-      txt = txt.Replace ("10.1", newVersion);
+  private void CreateTestPackage(string newVersion)
+  {
+    string file = AddinManager.CurrentAddin.GetFilePath(Path.Combine("SampleAddins", "AddRemoveTest1.addin.xml"));
+    string txt = File.ReadAllText(file);
+    txt = txt.Replace("10.1", newVersion);
 
-      string tmpFile = Path.Combine (TempDir, "AddRemoveTest_" + newVersion + ".addin.xml");
-      File.WriteAllText (tmpFile, txt);
+    string tmpFile = Path.Combine(TempDir, "AddRemoveTest_" + newVersion + ".addin.xml");
+    File.WriteAllText(tmpFile, txt);
 
-      _setup.BuildPackage (_monitor, _repoDir, tmpFile);
-      _setup.BuildRepository (_monitor, _repoDir);
-    }
+    _setup.BuildPackage(_monitor, _repoDir, tmpFile);
+    _setup.BuildRepository(_monitor, _repoDir);
   }
 }
-

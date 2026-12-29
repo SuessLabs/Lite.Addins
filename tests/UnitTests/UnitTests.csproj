@@ -17,7 +17,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\source\Lite.Addins\Lite.Addins.csproj" />
-    <ProjectReference Include="..\..\source\Lite.Addins.CecilReflector\Lite.Addins.CecilReflector.csproj" />
     <ProjectReference Include="..\..\source\Lite.Addins.Setup\Lite.Addins.Setup.csproj" />
   </ItemGroup>
   <ItemGroup>
