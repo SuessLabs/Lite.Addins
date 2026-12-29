@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- Major.Minor.Build.Rebuild -->
+    <!-- Major.Minor.Build.Revision -->
     <LiteAddinsPackageVersion>1.5.1.13</LiteAddinsPackageVersion>
   </PropertyGroup>
   <ItemGroup>

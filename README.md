@@ -2,9 +2,9 @@
 framework for creating extensible .NET applications and libraries through
 a flexible add-in architecture.
 
-Redesigned for modern .NET, Lite.Addins supports a wide range of applications,
+Redesigned for modern .NET, **Lite.Addins** supports a wide range of applications,
 from simple extension requirements to complex add-in architectures. It is
-integrated with the [ZeroIDE](https://github.com/SuessLabs/Zero.Ide)
+integrated with the [Zero IDE](https://github.com/SuessLabs/Zero.Ide)
 for the _Zero programming language_.
 
 The main features of [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) are:
@@ -33,13 +33,12 @@ dotnet add package Lite.Addins
 
 ### Upgrading an existing host
 
-Remove references to `Lite.Addins.CecilReflector` and clean the host's build
-output. Lite.Addins now reads attributes and embedded manifests with
-`System.Reflection.Metadata` before loading add-ins for activation. Existing
-add-in declarations and `IAssemblyReflector` implementations can stay in place.
-If your own code uses Mono.Cecil directly, declare that dependency separately.
+Lite.Addins reads attributes and embedded manifests with `System.Reflection.Metadata`
+before loading add-ins for activation, unlike its predicessor which used Mono.Cecil.
+Existing add-in declarations and `IAssemblyReflector` implementations can stay in place.
+_If your own code uses Mono.Cecil directly, declare that dependency separately._
 
-Only scan and run add-ins you trust. Metadata inspection does not sandbox add-ins.
+Only scan and run add-ins you trust. `Metadata` inspection does not sandbox add-ins.
 
 ## Manage add-ins with `addin-util`
 
@@ -103,20 +102,7 @@ With the .NET 11 SDK installed, run `./build.ps1` from PowerShell or
 `build.bat` on Windows. These will build the `Lite.Addins.slnx` in Release mode, run
 the unit tests, and create local NuGet packages in `publish/`.
 
-### Build Parameters
-
-* Use `-PackageVersion 1.5.0.2` to override the version for one run
-* Use `-Configuration Debug` for a debug build.
-
-To build and test without creating packages, run these commands.
-
-* Run `dotnet build Lite.Addins.slnx`.
-* Run the tests with `dotnet test tests/UnitTests/UnitTests.csproj --no-build` after building the solution
-  * Also builds the add-ins used by the tests.
-
-Both GUI projects use [GtkSharp 3](https://github.com/gtksharp/gtksharp) and require the native GTK 3 runtime when launched; (_not, [GLibSharp's](https://github.com/glibsharp/gtksharp)_).
-See the [GTK installation documentation](https://www.gtk.org/docs/installations/).
-The Windows Forms sample targets `net10.0-windows` and runs on Windows.
+Read [building](Building.md) documentation for more information
 
 ## Documentation
 
@@ -134,4 +120,3 @@ enhancing its core to evolve it for speed and next-generation software extensibi
 Inherited code and documentation remain subject to their original
 [MIT license](COPYING), except where individual source files specify
 other terms.
-
