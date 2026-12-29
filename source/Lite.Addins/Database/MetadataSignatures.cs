@@ -54,7 +54,7 @@ internal sealed partial class MetadataReflector
     }
 
     public TypeName GetTypeFromDefinition(MetadataReader reader, TypeDefinitionHandle handle, byte kind) =>
-      new(GetName(handle), image.Identity.FullName);
+      new(GetName(handle), image.FullName);
 
     public TypeName GetTypeFromReference(MetadataReader reader, TypeReferenceHandle handle, byte kind)
     {
@@ -68,7 +68,7 @@ internal sealed partial class MetadataReflector
 
       string assembly = scope.Kind == HandleKind.AssemblyReference
         ? reader.GetAssemblyReference((AssemblyReferenceHandle)scope).GetAssemblyName().FullName
-        : image.Identity.FullName;
+        : image.FullName;
 
       return new(FullName(type.Namespace, type.Name), assembly);
     }
@@ -89,7 +89,7 @@ internal sealed partial class MetadataReflector
         return default;
 
       int comma = FindDelimiter(name, 0);
-      string assembly = comma == name.Length ? image.Identity.FullName : name[(comma + 1)..].TrimStart();
+      string assembly = comma == name.Length ? image.FullName : name[(comma + 1)..].TrimStart();
       string type = name[..comma];
       int open = type.IndexOf('[');
 

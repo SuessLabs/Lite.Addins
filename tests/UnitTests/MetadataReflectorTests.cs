@@ -41,6 +41,41 @@ public class MetadataReflectorTests
   }
 
   [Test]
+  public void ResourceReadsAreIndependentAndRejectReplacementModules()
+  {
+    string file = Path.GetTempFileName();
+    try
+    {
+      File.Copy(Location, file, true);
+      var copy = _reader.LoadAssembly(file);
+      using var first = _reader.GetResourceStream(copy, "TestManifest2.xml");
+      using var second = _reader.GetResourceStream(copy, "TestManifest3.xml");
+      Assert.That(first.CanWrite, Is.False);
+      Assert.Throws<InvalidOperationException>(() => _reader.GetResourceStream(copy, "missing"));
+      File.Copy(typeof(ExtensionNode).Assembly.Location, file, true);
+      Assert.Throws<IOException>(() => _reader.GetResourceStream(copy, "TestManifest2.xml"));
+      Assert.That(XDocument.Load(first).Root.Element("Header").Element("Id").Value, Is.EqualTo("Core"));
+      Assert.That(XDocument.Load(second).Root.Attribute("id").Value, Is.EqualTo("Core"));
+    }
+    finally
+    {
+      File.Delete(file);
+    }
+  }
+
+  [Test]
+  public void DiscoveryFilterDoesNotRestrictPublicTypeEnumeration()
+  {
+    var all = _reader.GetAssemblyTypes(_assembly).Cast<object>().Select(_reader.GetTypeFullName).ToArray();
+    var candidates = ((MetadataReflector)_reader).GetAssemblyTypes(_assembly, attributedOnly: true)
+      .Cast<object>().Select(_reader.GetTypeFullName).ToArray();
+    Assert.That(all, Does.Contain(typeof(UnannotatedHelper).FullName));
+    Assert.That(candidates, Does.Not.Contain(typeof(UnannotatedHelper).FullName));
+    Assert.That(candidates, Does.Contain(typeof(MetadataReflectorTests).FullName));
+    Assert.That(candidates, Is.SubsetOf(all));
+  }
+
+  [Test]
   public void ResolvesReferencedBaseTypesAndInterfaces()
   {
     var reference = _reader.GetAssemblyReferences(_assembly).Cast<object>()
@@ -166,3 +201,5 @@ public class MetadataReflectorTests
     public Code Code { get; set; }
   }
 }
+
+internal sealed class UnannotatedHelper { }
