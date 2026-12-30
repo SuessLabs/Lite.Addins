@@ -1,25 +1,24 @@
-
-
 using System;
 using Lite.Addins.Setup;
 using Catalog = Lite.Addins.Gui.GtkCatalog;
 
-namespace Lite.Addins.Gui
+namespace Lite.Addins.Gui;
+
+public class AddinInstaller : IAddinInstaller
 {
-  public class AddinInstaller: IAddinInstaller
+  public void InstallAddins(AddinRegistry reg, string message, string[] addinIds)
   {
-    public void InstallAddins (AddinRegistry reg, string message, string[] addinIds)
+    AddinInstallerDialog dlg = new AddinInstallerDialog(reg, message, addinIds);
+    try
     {
-      AddinInstallerDialog dlg = new AddinInstallerDialog (reg, message, addinIds);
-      try {
-        if (dlg.Run () == (int) Gtk.ResponseType.Cancel)
-          throw new InstallException (Catalog.GetString ("Installation cancelled"));
-        else if (dlg.ErrMessage != null)
-          throw new InstallException (dlg.ErrMessage);
-      }
-      finally {
-        dlg.Destroy ();
-      }
+      if (dlg.Run() == (int)Gtk.ResponseType.Cancel)
+        throw new InstallException(Catalog.GetString("Installation cancelled"));
+      else if (dlg.ErrMessage != null)
+        throw new InstallException(dlg.ErrMessage);
+    }
+    finally
+    {
+      dlg.Destroy();
     }
   }
 }

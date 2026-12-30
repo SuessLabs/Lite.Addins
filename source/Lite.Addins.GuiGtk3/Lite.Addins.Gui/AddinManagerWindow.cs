@@ -2,9 +2,11 @@
 // AddinManagerWindow.cs
 //
 // Author:
-//   Lluis Sanchez Gual
-//   Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
+//  Damian Suess
+//  Lluis Sanchez Gual
+//  Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
 //
+// Copyright (c) 2026 Xeno Innovations, LLC (https://xenoinnovations.com)
 // Copyright (c) 2011 Novell, Inc (http://www.novell.com)
 // Copyright (c) 2013 Robert Nordan
 //
@@ -28,46 +30,42 @@
 // WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //
 
-
 using System;
 
-namespace Lite.Addins.GuiGtk3
+namespace Lite.Addins.GuiGtk3;
+
+public class AddinManagerWindow
 {
-  public class AddinManagerWindow
+  private static bool _mAllowInstall = true;
+
+  public static bool AllowInstall { get => _mAllowInstall; set => _mAllowInstall = value; }
+
+  private AddinManagerWindow()
   {
-    private static bool _mAllowInstall = true;
+  }
 
-    public static bool AllowInstall
+  private static AddinManagerDialog CreateDialog(Gtk.Window parent)
+  {
+    using var builder = new Gtk.Builder("Lite.Addins.GuiGtk3.interfaces.AddinManagerDialog.ui");
+    var dlg = new AddinManagerDialog(builder, builder.GetRawOwnedObject("AddinManagerDialog"))
     {
-      get { return _mAllowInstall; }
-      set { _mAllowInstall = value; }
-    }
+      AllowInstall = AllowInstall,
+      TransientFor = parent
+    };
 
-    private AddinManagerWindow()
-    {
-    }
+    return dlg;
+  }
 
-    private static AddinManagerDialog CreateDialog (Gtk.Window parent)
-    {
-      using var builder = new Gtk.Builder ("Lite.Addins.GuiGtk3.interfaces.AddinManagerDialog.ui");
-      var dlg = new AddinManagerDialog (builder, builder.GetRawOwnedObject ("AddinManagerDialog"));
-      dlg.AllowInstall = AllowInstall;
-      dlg.TransientFor = parent;
-      return dlg;
-    }
+  public static Gtk.Window Show(Gtk.Window parent)
+  {
+    var dlg = CreateDialog(parent);
+    dlg.Show();
+    return dlg;
+  }
 
-    public static Gtk.Window Show (Gtk.Window parent)
-    {
-
-      var dlg = CreateDialog (parent);
-      dlg.Show ();
-      return dlg;
-    }
-
-    public static void Run (Gtk.Window parent)
-    {
-      using var dlg = CreateDialog (parent);
-      dlg.Run ();
-    }
+  public static void Run(Gtk.Window parent)
+  {
+    using var dlg = CreateDialog(parent);
+    dlg.Run();
   }
 }

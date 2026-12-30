@@ -42,7 +42,7 @@ namespace Lite.Addins.Gui
       TransientFor = parent;
       okButton.Clicked += new EventHandler (OnClose);
       expander.Activated += new EventHandler (OnExpanded);
-      descriptionLabel.ModifyBg (StateType.Normal, new Gdk.Color (255,0,0));
+      GtkWidgets.Background (descriptionLabel, "red");
 
       _tagNoWrap = new TextTag ("nowrap");
       _tagNoWrap.WrapMode = WrapMode.None;

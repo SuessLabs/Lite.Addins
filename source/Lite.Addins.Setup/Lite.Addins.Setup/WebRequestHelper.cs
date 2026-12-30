@@ -38,12 +38,30 @@ namespace Lite.Addins.Setup
   {
     static Func<Func<HttpWebRequest>, Action<HttpWebRequest>,CancellationToken,HttpWebResponse> _handler;
 
-    static WebRequestHelper()
+    // Only the legacy API needs process-wide revocation settings. Modern
+    // downloads configure their own handler without changing the host.
+    private static class LegacyRequests
     {
-      // Online certificate revocation check is not supported on Mono:
-      // https://github.com/mono/mono/blob/c5b88ec4f323f2bdb7c7d0a595ece28dae66579c/mcs/class/System/System.Net/ServicePointManager.cs#L197
-      // However on macOS Mono uses native APIs so a revoked certificate will have SslPolicyErrors.
-      ServicePointManager.CheckCertificateRevocationList = true;
+      static LegacyRequests()
+      {
+#pragma warning disable SYSLIB0014 // HttpWebRequest has no per-request revocation switch.
+        ServicePointManager.CheckCertificateRevocationList = true;
+#pragma warning restore SYSLIB0014
+      }
+
+      internal static HttpWebResponse Send(Func<HttpWebRequest> createRequest,
+        Action<HttpWebRequest> prepareRequest, CancellationToken token)
+      {
+        token.ThrowIfCancellationRequested();
+        var handler = _handler;
+        if (handler != null)
+          return handler(createRequest, prepareRequest, token);
+
+        var request = createRequest();
+        using var registration = token.Register(request.Abort);
+        prepareRequest?.Invoke(request);
+        return (HttpWebResponse)request.GetResponse();
+      }
     }
 
     /// <summary>
@@ -76,7 +94,7 @@ namespace Lite.Addins.Setup
       Action<HttpWebRequest> prepareRequest = null,
       CancellationToken token = default(CancellationToken))
     {
-      return Task.Factory.StartNew (() => GetResponse (createRequest, prepareRequest, token), token);
+      return Task.Run (() => GetResponse (createRequest, prepareRequest, token), token);
     }
 
     /// <summary>
@@ -96,16 +114,7 @@ namespace Lite.Addins.Setup
       Action<HttpWebRequest> prepareRequest = null,
       CancellationToken token = default(CancellationToken))
     {
-      var handler = _handler;
-      if (handler != null)
-        return handler (createRequest, prepareRequest, token);
-
-      var req = createRequest ();
-      if (token.CanBeCanceled)
-        token.Register (req.Abort);
-      if (prepareRequest != null)
-        prepareRequest (req);
-      return (HttpWebResponse) req.GetResponse ();
+      return LegacyRequests.Send(createRequest, prepareRequest, token);
     }
 
     /// <summary>

@@ -2,9 +2,11 @@
 // ManageSitesDialog.cs
 //
 // Author:
-//   Lluis Sanchez Gual
-//   Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
+//  Damian Suess
+//  Lluis Sanchez Gual
+//  Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
 //
+// Copyright (c) 2026 Xeno Innovations, LLC (https://xenoinnovations.com)
 // Copyright (c) 2007 Novell, Inc (http://www.novell.com)
 // Copyright (c) 2013 Robert Nordan
 //
@@ -26,165 +28,179 @@
 // LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 // OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 // WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-//
-
 
 using System;
 using Gtk;
 using Catalog = Lite.Addins.Gui.GtkCatalog;
 using System.Threading;
-
 using Lite.Addins.Setup;
-using Gtk;
 using UI = Gtk.Builder.ObjectAttribute;
 
+namespace Lite.Addins.GuiGtk3;
 
-namespace Lite.Addins.GuiGtk3
+internal class ManageSitesDialog : Dialog
 {
-  class ManageSitesDialog : Dialog
+  //From UI File
+  [UI] private TreeView _repoTree = null;
+
+  [UI] private Button _btnRemove = null;
+  [UI] private Button _btnAdd = null;
+
+  private ListStore _treeStore;
+  private SetupService _service;
+
+  public ManageSitesDialog(SetupService service, Builder builder, IntPtr handle) : base(handle)
   {
-    //From UI File
-    [UI] TreeView _repoTree;
-    [UI] Button _btnRemove;
-    [UI] Button _btnAdd;
+    builder.Autoconnect(this);
+    //      TransientFor = parent;
+    //      Services.PlaceDialog (this, parent);
 
-    ListStore _treeStore;
-    SetupService _service;
+    _service = service;
+    _treeStore = new Gtk.ListStore(typeof(string), typeof(string), typeof(bool));
+    _repoTree.Model = _treeStore;
+    _repoTree.HeadersVisible = false;
 
-    public ManageSitesDialog (SetupService service, Builder builder, IntPtr handle): base (handle)
+    var crt = new Gtk.CellRendererToggle();
+
+    crt.Toggled += HandleRepoToggled;
+    _repoTree.AppendColumn("", crt, "active", 2);
+    _repoTree.AppendColumn("", new Gtk.CellRendererText(), "markup", 1);
+    _repoTree.Selection.Changed += new EventHandler(OnSelect);
+
+    IAddinRepository[] reps = service.Repositories.GetRepositories();
+    foreach (IAddinRepository rep in reps)
+      AppendRepository(rep);
+
+    _btnRemove.Sensitive = false;
+
+    //Wire buttons
+    _btnRemove.Clicked += OnRemove;
+    _btnAdd.Clicked += OnAdd;
+
+    ShowAll();
+  }
+
+  //// public override void Dispose ()
+  //// {
+  ////   base.Dispose ();
+  ////   Destroy ();
+  //// }
+
+  private void AppendRepository(IAddinRepository rep)
+  {
+    string txt = GLib.Markup.EscapeText(rep.Title) + "\n<span color='darkgray'>" + GLib.Markup.EscapeText(rep.Url) + "</span>";
+    _treeStore.AppendValues(rep.Url, txt, rep.Enabled);
+  }
+
+  protected void OnAdd(object sender, EventArgs e)
+  {
+    Gtk.Builder builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.NewSiteDialog.ui", null);
+    NewSiteDialog dlg = new NewSiteDialog(builder, builder.GetRawOwnedObject("NewSiteDialog"));
+    try
     {
-      builder.Autoconnect (this);
-//      TransientFor = parent;
-//      Services.PlaceDialog (this, parent);
-      this._service = service;
-      _treeStore = new Gtk.ListStore (typeof (string), typeof (string), typeof(bool));
-      _repoTree.Model = _treeStore;
-      _repoTree.HeadersVisible = false;
-      var crt = new Gtk.CellRendererToggle ();
-      crt.Toggled += HandleRepoToggled;
-      _repoTree.AppendColumn ("", crt, "active", 2);
-      _repoTree.AppendColumn ("", new Gtk.CellRendererText (), "markup", 1);
-      _repoTree.Selection.Changed += new EventHandler(OnSelect);
+      if (dlg.Run())
+      {
+        string url = dlg.Url;
+        if (!url.StartsWith("http://") && !url.StartsWith("https://") && !url.StartsWith("file://"))
+          url = "http://" + url;
 
-      IAddinRepository[] reps = service.Repositories.GetRepositories ();
-      foreach (IAddinRepository rep in reps)
-        AppendRepository (rep);
-
-      _btnRemove.Sensitive = false;
-
-      //Wire buttons
-      _btnRemove.Clicked += OnRemove;
-      _btnAdd.Clicked += OnAdd;
-
-      ShowAll ();
-    }
-
-//    public override void Dispose ()
-//    {
-//      base.Dispose ();
-//      Destroy ();
-//    }
-
-    void AppendRepository (IAddinRepository rep)
-    {
-      string txt = GLib.Markup.EscapeText (rep.Title) + "\n<span color='darkgray'>" + GLib.Markup.EscapeText (rep.Url) + "</span>";
-      _treeStore.AppendValues (rep.Url, txt, rep.Enabled);
-    }
-
-    protected void OnAdd (object sender, EventArgs e)
-    {
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.NewSiteDialog.ui", null);
-      NewSiteDialog dlg = new NewSiteDialog (builder, builder.GetRawOwnedObject ("NewSiteDialog"));
-      try {
-        if (dlg.Run ()) {
-          string url = dlg.Url;
-          if (!url.StartsWith ("http://") && !url.StartsWith ("https://") && !url.StartsWith ("file://")) {
-            url = "http://" + url;
-          }
-
-          try {
-            new Uri (url);
-          } catch {
-            Services.ShowError (null, "Invalid url: " + url, null, true);
-          }
-
-          if (!_service.Repositories.ContainsRepository (url)) {
-            builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.ProgressDialog.ui", null);
-            ProgressDialog pdlg = new ProgressDialog (builder, builder.GetRawOwnedObject ("ProgressDialog"));
-            pdlg.Show ();
-            pdlg.SetMessage (AddinManager.CurrentLocalizer.GetString ("Registering repository"));
-
-            bool done = false;
-            IAddinRepository rr = null;
-            Exception error = null;
-
-            ThreadPool.QueueUserWorkItem (delegate {
-              try {
-                rr = _service.Repositories.RegisterRepository (pdlg, url, true);
-              } catch (System.Exception ex) {
-                error = ex;
-              } finally {
-                done = true;
-              }
-            });
-
-            while (!done) {
-              if (Gtk.Application.EventsPending ())
-                Gtk.Application.RunIteration ();
-              else
-                Thread.Sleep (100);
-            }
-
-            pdlg.Destroy ();
-
-            if (pdlg.HadError) {
-              if (rr != null)
-                _service.Repositories.RemoveRepository (rr.Url);
-              return;
-            }
-
-            if (error != null) {
-              Services.ShowError (error, "The repository could not be registered", null, true);
-              return;
-            }
-
-            AppendRepository (rr);
-          }
+        try
+        {
+          new Uri(url);
         }
-      } finally {
-        dlg.Destroy ();
+        catch
+        {
+          Services.ShowError(null, "Invalid url: " + url, null, true);
+        }
+
+        if (!_service.Repositories.ContainsRepository(url))
+        {
+          builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.ProgressDialog.ui", null);
+          ProgressDialog pdlg = new ProgressDialog(builder, builder.GetRawOwnedObject("ProgressDialog"));
+          pdlg.Show();
+          pdlg.SetMessage(AddinManager.CurrentLocalizer.GetString("Registering repository"));
+
+          bool done = false;
+          IAddinRepository rr = null;
+          Exception error = null;
+
+          ThreadPool.QueueUserWorkItem(delegate
+          {
+            try
+            {
+              rr = _service.Repositories.RegisterRepository(pdlg, url, true);
+            }
+            catch (System.Exception ex)
+            {
+              error = ex;
+            }
+            finally
+            {
+              done = true;
+            }
+          });
+
+          while (!done)
+          {
+            if (Gtk.Application.EventsPending())
+              Gtk.Application.RunIteration();
+            else
+              Thread.Sleep(100);
+          }
+
+          pdlg.Destroy();
+
+          if (pdlg.HadError)
+          {
+            if (rr != null)
+              _service.Repositories.RemoveRepository(rr.Url);
+            return;
+          }
+
+          if (error != null)
+          {
+            Services.ShowError(error, "The repository could not be registered", null, true);
+            return;
+          }
+
+          AppendRepository(rr);
+        }
       }
     }
-
-    protected void OnRemove (object sender, EventArgs e)
+    finally
     {
-      Gtk.ITreeModel foo;
-      Gtk.TreeIter iter;
-      if (!_repoTree.Selection.GetSelected (out foo, out iter))
-        return;
-
-      string rep = (string) _treeStore.GetValue (iter, 0);
-      _service.Repositories.RemoveRepository (rep);
-
-      _treeStore.Remove (ref iter);
+      dlg.Destroy();
     }
+  }
 
-    void HandleRepoToggled (object o, ToggledArgs args)
-    {
-      Gtk.TreeIter iter;
-      if (!_treeStore.GetIterFromString (out iter, args.Path))
-        return;
+  protected void OnRemove(object sender, EventArgs e)
+  {
+    Gtk.ITreeModel foo;
+    Gtk.TreeIter iter;
+    if (!_repoTree.Selection.GetSelected(out foo, out iter))
+      return;
 
-      bool newVal = !(bool) _treeStore.GetValue (iter, 2);
-      string rep = (string) _treeStore.GetValue (iter, 0);
-      _service.Repositories.SetRepositoryEnabled (rep, newVal);
+    string rep = (string)_treeStore.GetValue(iter, 0);
+    _service.Repositories.RemoveRepository(rep);
 
-      _treeStore.SetValue (iter, 2, newVal);
-    }
+    _treeStore.Remove(ref iter);
+  }
 
-    protected void OnSelect(object sender, EventArgs e)
-    {
-      _btnRemove.Sensitive = _repoTree.Selection.CountSelectedRows() > 0;
-    }
+  private void HandleRepoToggled(object o, ToggledArgs args)
+  {
+    Gtk.TreeIter iter;
+    if (!_treeStore.GetIterFromString(out iter, args.Path))
+      return;
+
+    bool newVal = !(bool)_treeStore.GetValue(iter, 2);
+    string rep = (string)_treeStore.GetValue(iter, 0);
+    _service.Repositories.SetRepositoryEnabled(rep, newVal);
+
+    _treeStore.SetValue(iter, 2, newVal);
+  }
+
+  protected void OnSelect(object sender, EventArgs e)
+  {
+    _btnRemove.Sensitive = _repoTree.Selection.CountSelectedRows() > 0;
   }
 }

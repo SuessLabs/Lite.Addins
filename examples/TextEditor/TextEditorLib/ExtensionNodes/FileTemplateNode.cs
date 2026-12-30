@@ -8,10 +8,10 @@ namespace TextEditor
   public class FileTemplateNode: ExtensionNode
   {
     [NodeAttribute ("resource")]
-    string _resource;
+    string _resource = null;
 
     [NodeAttribute ("name")]
-    string _name;
+    string _name = null;
 
     public string Name {
       get { return _name != null ? _name : Id; }

@@ -37,6 +37,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="GtkCatalog.cs" />
+    <Compile Include="GtkWidgets.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Lite.Addins.Gui\AddinManagerDialog.cs" />
     <Compile Include="Lite.Addins.Gui\AddinTreeWidget.cs" />

@@ -7,7 +7,7 @@ namespace TextEditor
   public class TemplateCategoryNode: ExtensionNode
   {
     [NodeAttribute ("name")]
-    string _name;
+    string _name = null;
 
     public string Name {
       get {
