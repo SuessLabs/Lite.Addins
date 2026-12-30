@@ -1,3 +1,5 @@
+![Lite.Addins NuGet package icon](docs/Lite.Addins-logo.png)
+
 [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) is a lightweight
 framework for creating extensible .NET applications and libraries through
 a flexible add-in architecture.
@@ -118,5 +120,5 @@ Lite.Addins is a hard-fork deriving from [Mono.Addins](https://github.com/mono/m
 enhancing its core to evolve it for speed and next-generation software extensibility.
 
 Inherited code and documentation remain subject to their original
-[MIT license](COPYING), except where individual source files specify
+[license](THIRD-PARTY-NOTICES.txt), except where individual source files specify
 other terms.

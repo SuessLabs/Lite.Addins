@@ -20,7 +20,8 @@ Original project: https://github.com/mono/mono-addins
 Inherited code and documentation remain subject to their original
 MIT license, except where individual source files specify other terms.
 
-See COPYING and AUTHORS for the original license and credits.
+See THIRD-PARTY-NOTICES.txt for the complete MIT license and AUTHORS for
+contributor credits.
 
 Third-Party Components
 ----------------------

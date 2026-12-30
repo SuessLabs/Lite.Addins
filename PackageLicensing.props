@@ -3,7 +3,7 @@
     <PackageLicenseFile>PACKAGE-LICENSE.txt</PackageLicenseFile>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)PACKAGE-LICENSE.txt;$(MSBuildThisFileDirectory)LICENSE;$(MSBuildThisFileDirectory)COPYING;$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt;$(MSBuildThisFileDirectory)AUTHORS" Pack="true" PackagePath="" />
+    <None Include="$(MSBuildThisFileDirectory)PACKAGE-LICENSE.txt;$(MSBuildThisFileDirectory)LICENSE;$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt;$(MSBuildThisFileDirectory)AUTHORS" Pack="true" PackagePath="" />
   </ItemGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Lite.Addins.Setup' Or '$(MSBuildProjectName)' == 'addin-util'">
     <None Include="$(MSBuildThisFileDirectory)docs/licenses/NuGet2.COPYRIGHT.txt" Pack="true" PackagePath="licenses/" />
