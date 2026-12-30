@@ -37,10 +37,10 @@ namespace Lite.Addins.GuiGtk3
   class ErrorDialog : Dialog
   {
     //From UI File
-    [UI] Button _okButton;
-    [UI] Expander _expander;
-    [UI] Label _descriptionLabel;
-    [UI] TextView _detailsTextView;
+    [UI] Button _okButton = null;
+    [UI] Expander _expander = null;
+    [UI] Label _descriptionLabel = null;
+    [UI] TextView _detailsTextView = null;
 
     TextTag _tagNoWrap;
     TextTag _tagWrap;

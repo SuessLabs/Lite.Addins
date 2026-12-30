@@ -43,9 +43,9 @@ namespace Lite.Addins.GuiGtk3
   class ManageSitesDialog : Dialog
   {
     //From UI File
-    [UI] TreeView _repoTree;
-    [UI] Button _btnRemove;
-    [UI] Button _btnAdd;
+    [UI] TreeView _repoTree = null;
+    [UI] Button _btnRemove = null;
+    [UI] Button _btnAdd = null;
 
     ListStore _treeStore;
     SetupService _service;

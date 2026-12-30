@@ -44,25 +44,25 @@ namespace Lite.Addins.GuiGtk3
   class AddinManagerDialog : Dialog, IDisposable
   {
     //Connected from the UI file
-    [UI] TreeView _addinTree;
-    [UI] TreeView _galleryTreeView;
-    [UI] TreeView _updatesTreeView;
-    [UI] ComboBox _repoCombo;
-    [UI] Box _vboxUpdates;
-    [UI] Box _vboxGallery;
-    [UI] ScrolledWindow _scrolledUpdates;
-    [UI] ScrolledWindow _scrolledGallery;
-    [UI] EventBox _eboxRepoUpdates;
-    [UI] EventBox _eboxRepo;
-    [UI] Label _labelUpdates;
-    [UI] Button _buttonUpdateAll;
-    [UI] Button _buttonRefreshUpdates;
-    [UI] Button _buttonRefresh;
-    [UI] Button _buttonInstallFromFile;
-    [UI] Notebook _notebook;
-    [UI] EventBox _eventbox1;
-    [UI] EventBox _eventbox2;
-    [UI] EventBox _eventbox3;
+    [UI] TreeView _addinTree = null;
+    [UI] TreeView _galleryTreeView = null;
+    [UI] TreeView _updatesTreeView = null;
+    [UI] ComboBox _repoCombo = null;
+    [UI] Box _vboxUpdates = null;
+    [UI] Box _vboxGallery = null;
+    [UI] ScrolledWindow _scrolledUpdates = null;
+    [UI] ScrolledWindow _scrolledGallery = null;
+    [UI] EventBox _eboxRepoUpdates = null;
+    [UI] EventBox _eboxRepo = null;
+    [UI] Label _labelUpdates = null;
+    [UI] Button _buttonUpdateAll = null;
+    [UI] Button _buttonRefreshUpdates = null;
+    [UI] Button _buttonRefresh = null;
+    [UI] Button _buttonInstallFromFile = null;
+    [UI] Notebook _notebook = null;
+    [UI] EventBox _eventbox1 = null;
+    [UI] EventBox _eventbox2 = null;
+    [UI] EventBox _eventbox3 = null;
 
     //Manually fill in from the UI File
     AddinInfoView _addininfoInstalled;

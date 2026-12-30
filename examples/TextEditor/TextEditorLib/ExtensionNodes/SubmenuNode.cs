@@ -11,7 +11,7 @@ namespace TextEditor
   public class SubmenuNode: MenuNode
   {
     [NodeAttribute ("label")]
-    string _label;
+    string _label = null;
 
     public override Gtk.MenuItem GetMenuItem ()
     {

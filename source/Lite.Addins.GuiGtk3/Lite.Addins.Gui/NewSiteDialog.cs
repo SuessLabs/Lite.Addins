@@ -38,11 +38,11 @@ namespace Lite.Addins.GuiGtk3
   class NewSiteDialog : Dialog
   {
     //From UI File
-    [UI] Entry _pathEntry;
-    [UI] Entry _urlText;
-    [UI] RadioButton _btnOnlineRep;
-    [UI] Button _buttonBrowse;
-    [UI] Button _btnOk;
+    [UI] Entry _pathEntry = null;
+    [UI] Entry _urlText = null;
+    [UI] RadioButton _btnOnlineRep = null;
+    [UI] Button _buttonBrowse = null;
+    [UI] Button _btnOk = null;
 
     public NewSiteDialog (Builder builder, IntPtr handle): base (handle)
     {

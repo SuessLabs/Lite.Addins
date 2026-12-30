@@ -41,14 +41,14 @@ namespace Lite.Addins.GuiGtk3
   internal class InstallDialog : Gtk.Dialog
   {
     //From UI File
-    [UI] Box _boxProgress;
-    [UI] Button _buttonOk;
-    [UI] Label _labelInfo;
-    [UI] ScrolledWindow _scrolledwindow1;
-    [UI] HSeparator _insSeparator;
-    [UI] Label _globalProgressLabel;
-    [UI] ProgressBar _mainProgressBar;
-    [UI] Button _buttonCancel;
+    [UI] Box _boxProgress = null;
+    [UI] Button _buttonOk = null;
+    [UI] Label _labelInfo = null;
+    [UI] ScrolledWindow _scrolledwindow1 = null;
+    [UI] HSeparator _insSeparator = null;
+    [UI] Label _globalProgressLabel = null;
+    [UI] ProgressBar _mainProgressBar = null;
+    [UI] Button _buttonCancel = null;
 
     string[] _filesToInstall;
     IAddinRepositoryEntry[] _addinsToInstall;

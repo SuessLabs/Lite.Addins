@@ -36,10 +36,10 @@ namespace Lite.Addins.GuiGtk3
   internal class ProgressDialog : Gtk.Dialog, IProgressStatus
   {
     //From UI file
-    [UI] Label _labelMessage;
-    [UI] ProgressBar _progressbar;
-    [UI] TextView _textview;
-    [UI] Button _buttonCancel;
+    [UI] Label _labelMessage = null;
+    [UI] ProgressBar _progressbar = null;
+    [UI] TextView _textview = null;
+    [UI] Button _buttonCancel = null;
 
     bool _cancelled;
     bool _hadError;

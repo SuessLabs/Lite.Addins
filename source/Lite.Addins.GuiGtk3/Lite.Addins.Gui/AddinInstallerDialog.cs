@@ -42,10 +42,10 @@ namespace Lite.Addins.GuiGtk3
   internal class AddinInstallerDialog : Gtk.Dialog, IProgressStatus
   {
     //From UI File
-    [UI] Label _addinList;
-    [UI] ProgressBar _progressBar;
-    [UI] Button _buttonCancel;
-    [UI] Button _buttonOk;
+    [UI] Label _addinList = null;
+    [UI] ProgressBar _progressBar = null;
+    [UI] Button _buttonCancel = null;
+    [UI] Button _buttonOk = null;
 
     PackageCollection _entries = new PackageCollection ();
     string[] _addinIds;

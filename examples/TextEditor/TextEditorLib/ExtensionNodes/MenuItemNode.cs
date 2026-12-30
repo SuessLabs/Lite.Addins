@@ -8,13 +8,13 @@ namespace TextEditor
   public class MenuItemNode: MenuNode
   {
     [NodeAttribute ("label")]
-    string _label;
+    string _label = null;
 
     [NodeAttribute ("icon")]
-    string _icon;
+    string _icon = null;
 
     [NodeAttribute ("commandType")]
-    string _commandType;
+    string _commandType = null;
 
     static Gtk.AccelGroup _accelGroup = new Gtk.AccelGroup ();
 

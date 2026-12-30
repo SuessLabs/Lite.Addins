@@ -41,24 +41,24 @@ namespace Lite.Addins.GuiGtk3
   class AddinInfoView : Gtk.Bin
   {
     //From UI files
-    [UI] EventBox _eboxButs;
-    [UI] Label _labelName;
-    [UI] Label _labelDesc;
-    [UI] Button _urlButton;
-    [UI] HBox _boxTitle;
-    [UI] EventBox _boxHeader;
-    [UI] HBox _headerBox;
-    [UI] Button _btnDisable;
-    [UI] Button _btnInstall;
-    [UI] Button _btnUninstall;
-    [UI] Button _btnUpdate;
-    [UI] Label _labelHeader;
-    [UI] Image _imageHeader;
-    [UI] Label _labelVersion;
-    [UI] EventBox _ebox;
-    [UI] EventBox _ebox2;
-    [UI] Box _vboxDesc;
-    [UI] ScrolledWindow _scrolledwindow;
+    [UI] EventBox _eboxButs = null;
+    [UI] Label _labelName = null;
+    [UI] Label _labelDesc = null;
+    [UI] Button _urlButton = null;
+    [UI] HBox _boxTitle = null;
+    [UI] EventBox _boxHeader = null;
+    [UI] HBox _headerBox = null;
+    [UI] Button _btnDisable = null;
+    [UI] Button _btnInstall = null;
+    [UI] Button _btnUninstall = null;
+    [UI] Button _btnUpdate = null;
+    [UI] Label _labelHeader = null;
+    [UI] Image _imageHeader = null;
+    [UI] Label _labelVersion = null;
+    [UI] EventBox _ebox = null;
+    [UI] EventBox _ebox2 = null;
+    [UI] Box _vboxDesc = null;
+    [UI] ScrolledWindow _scrolledwindow = null;
 
     List<IAddinRepositoryEntry> _selectedEntry = new List<IAddinRepositoryEntry> ();
     List<Addin> _selectedAddin = new List<Addin> ();

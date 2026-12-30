@@ -7,10 +7,10 @@ namespace TextEditor
   public class ToolButtonNode: ToolbarNode
   {
     [NodeAttribute ("icon")]
-    string _icon;
+    string _icon = null;
 
     [NodeAttribute ("commandType")]
-    string _commandType;
+    string _commandType = null;
 
     public override Gtk.ToolItem GetToolItem ()
     {
