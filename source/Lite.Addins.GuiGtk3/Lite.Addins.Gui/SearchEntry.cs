@@ -2,9 +2,11 @@
 // SearchEntry.cs
 //
 // Author:
-//   Aaron Bockover <abockover@novell.com>
-//   Gabriel Burt <gburt@novell.com>
+//  Damian Suess
+//  Aaron Bockover <abockover@novell.com>
+//  Gabriel Burt <gburt@novell.com>
 //
+// Copyright (c) 2026 Xeno Innovations, LLC (https://xenoinnovations.com)
 // Copyright 2007-2010 Novell, Inc.
 //
 // Permission is hereby granted, free of charge, to any person obtaining
@@ -30,101 +32,112 @@
 using System;
 using Gtk;
 
-namespace Lite.Addins.GuiGtk3
+namespace Lite.Addins.GuiGtk3;
+
+[System.ComponentModel.ToolboxItem(true)]
+internal class SearchEntry : EventBox
 {
-  [System.ComponentModel.ToolboxItem(true)]
-  class SearchEntry : EventBox
+  private Box _box = new Box(Orientation.Horizontal, 0);
+  private Gtk.Entry _entry = new Gtk.Entry();
+  private HoverImageButton _iconFind;
+  private HoverImageButton _iconClean;
+  private const int NotifyDelay = 50;
+  private bool _notifying;
+
+  public SearchEntry()
   {
-    Box _box = new Box (Orientation.Horizontal, 0);
-    Gtk.Entry _entry = new Gtk.Entry ();
-    HoverImageButton _iconFind;
-    HoverImageButton _iconClean;
-    const int NotifyDelay = 50;
-    bool _notifying;
+    _entry.HasFrame = false;
+    _box.PackStart(_entry, true, true, 0);
+    _iconFind = new HoverImageButton(IconSize.Menu, "edit-find");
+    _box.PackStart(_iconFind, false, false, 0);
+    _iconClean = new HoverImageButton(IconSize.Menu, "edit-clear");
+    _box.PackStart(_iconClean, false, false, 0);
+    _box.BorderWidth = 1;
 
-    public SearchEntry ()
+    HeaderBox hbox = new HeaderBox(1, 1, 1, 1);
+    hbox.Show();
+    hbox.Add(_box);
+    Add(hbox);
+
+    GtkWidgets.Background(this, "@theme_base_color");
+    GtkWidgets.Background(_iconClean, "@theme_base_color");
+    GtkWidgets.Background(_iconFind, "@theme_base_color");
+
+    _iconClean.BorderWidth = 1;
+    _iconClean.CanFocus = false;
+    _iconFind.BorderWidth = 1;
+    _iconFind.CanFocus = false;
+
+    _iconClean.Clicked += delegate
     {
-      _entry.HasFrame = false;
-      _box.PackStart (_entry, true, true, 0);
-      _iconFind = new HoverImageButton (IconSize.Menu, "edit-find");
-      _box.PackStart (_iconFind, false, false, 0);
-      _iconClean = new HoverImageButton (IconSize.Menu, "edit-clear");
-      _box.PackStart (_iconClean, false, false, 0);
-      _box.BorderWidth = 1;
+      _entry.Text = string.Empty;
+    };
 
-      HeaderBox hbox = new HeaderBox (1,1,1,1);
-      hbox.Show ();
-      hbox.Add (_box);
-      Add (hbox);
-
-      GtkWidgets.Background (this, "@theme_base_color");
-      GtkWidgets.Background (_iconClean, "@theme_base_color");
-      GtkWidgets.Background (_iconFind, "@theme_base_color");
-
-      _iconClean.BorderWidth = 1;
-      _iconClean.CanFocus = false;
-      _iconFind.BorderWidth = 1;
-      _iconFind.CanFocus = false;
-
-      _iconClean.Clicked += delegate {
-        _entry.Text = string.Empty;
-      };
-
-      _iconFind.Clicked += delegate {
-        FireSearch ();
-      };
-
-      _entry.Activated += delegate {
-        FireSearch ();
-      };
-
-      ShowAll ();
-      UpdateIcon ();
-
-      _entry.Changed += delegate {
-        UpdateIcon ();
-        FireSearch ();
-      };
-    }
-
-    public event EventHandler TextChanged;
-
-    public Gtk.Entry Entry {
-      get {
-        return this._entry;
-      }
-      set {
-        _entry = value;
-      }
-    }
-
-    public string Text {
-      get { return _entry.Text; }
-    }
-
-    void UpdateIcon ()
+    _iconFind.Clicked += delegate
     {
-      if (_entry.Text.Length > 0) {
-        _iconFind.Hide ();
-        _iconClean.Show ();
-      }
-      else {
-        _iconFind.Show ();
-        _iconClean.Hide ();
-      }
-    }
+      FireSearch();
+    };
 
-    void FireSearch ()
+    _entry.Activated += delegate
     {
-      if (!_notifying) {
-        _notifying = true;
-        GLib.Timeout.Add (NotifyDelay, delegate {
-          _notifying = false;
-          if (TextChanged != null)
-            TextChanged (this, EventArgs.Empty);
-          return false;
-        });
-      }
+      FireSearch();
+    };
+
+    ShowAll();
+    UpdateIcon();
+
+    _entry.Changed += delegate
+    {
+      UpdateIcon();
+      FireSearch();
+    };
+  }
+
+  public event EventHandler TextChanged;
+
+  public Gtk.Entry Entry
+  {
+    get
+    {
+      return this._entry;
+    }
+    set
+    {
+      _entry = value;
+    }
+  }
+
+  public string Text
+  {
+    get { return _entry.Text; }
+  }
+
+  private void UpdateIcon()
+  {
+    if (_entry.Text.Length > 0)
+    {
+      _iconFind.Hide();
+      _iconClean.Show();
+    }
+    else
+    {
+      _iconFind.Show();
+      _iconClean.Hide();
+    }
+  }
+
+  private void FireSearch()
+  {
+    if (!_notifying)
+    {
+      _notifying = true;
+      GLib.Timeout.Add(NotifyDelay, delegate
+      {
+        _notifying = false;
+        TextChanged?.Invoke(this, EventArgs.Empty);
+
+        return false;
+      });
     }
   }
 }

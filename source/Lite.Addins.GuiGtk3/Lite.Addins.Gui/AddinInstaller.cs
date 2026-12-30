@@ -2,9 +2,11 @@
 // AddinInstaller.cs
 //
 // Author:
-//       Lluis Sanchez Gual <lluis@novell.com>
-//       Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
+//  Damian Suess
+//  Lluis Sanchez Gual <lluis@novell.com>
+//  Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
 //
+// Copyright (c) 2026 Xeno Innovations, LLC (https://xenoinnovations.com)
 // Copyright (c) 2011 Novell, Inc (http://www.novell.com)
 // Copyright (c) 2013 Robert Nordan
 //
@@ -30,23 +32,24 @@ using System;
 using Lite.Addins.Setup;
 using Catalog = Lite.Addins.Gui.GtkCatalog;
 
-namespace Lite.Addins.GuiGtk3
+namespace Lite.Addins.GuiGtk3;
+
+public class AddinInstaller : IAddinInstaller
 {
-  public class AddinInstaller: IAddinInstaller
+  public void InstallAddins(AddinRegistry reg, string message, string[] addinIds)
   {
-    public void InstallAddins (AddinRegistry reg, string message, string[] addinIds)
+    Gtk.Builder builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.AddinInstallerDialog.ui", null);
+    AddinInstallerDialog dlg = new AddinInstallerDialog(reg, message, addinIds, builder, builder.GetRawOwnedObject("AddinInstallerDialog"));
+    try
     {
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.AddinInstallerDialog.ui", null);
-      AddinInstallerDialog dlg = new AddinInstallerDialog (reg, message, addinIds, builder, builder.GetRawOwnedObject ("AddinInstallerDialog"));
-      try {
-        if (dlg.Run () == (int) Gtk.ResponseType.Cancel)
-          throw new InstallException (Catalog.GetString ("Installation cancelled"));
-        else if (dlg.ErrMessage != null)
-          throw new InstallException (dlg.ErrMessage);
-      }
-      finally {
-        dlg.Destroy ();
-      }
+      if (dlg.Run() == (int)Gtk.ResponseType.Cancel)
+        throw new InstallException(Catalog.GetString("Installation cancelled"));
+      else if (dlg.ErrMessage != null)
+        throw new InstallException(dlg.ErrMessage);
+    }
+    finally
+    {
+      dlg.Destroy();
     }
   }
 }

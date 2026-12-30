@@ -2,9 +2,11 @@
 // AddinManagerDialog.cs
 //
 // Author:
-//   Lluis Sanchez Gual
-//   Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
+//  Damian Suess
+//  Lluis Sanchez Gual
+//  Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
 //
+// Copyright (c) 2026 Xeno Innovations, LLC (https://xenoinnovations.com)
 // Copyright (c) 2011 Novell, Inc (http://www.novell.com)
 // Copyright (c) 2013 Robert Nordan
 //
@@ -39,584 +41,639 @@ using System.Collections.Generic;
 using System.Linq;
 using UI = Gtk.Builder.ObjectAttribute;
 
-namespace Lite.Addins.GuiGtk3
+namespace Lite.Addins.GuiGtk3;
+
+internal class AddinManagerDialog : Dialog, IDisposable
 {
-  class AddinManagerDialog : Dialog, IDisposable
+  //Connected from the UI file
+  [UI] private TreeView _addinTree = null;
+
+  [UI] private TreeView _galleryTreeView = null;
+  [UI] private TreeView _updatesTreeView = null;
+  [UI] private ComboBox _repoCombo = null;
+  [UI] private Box _vboxUpdates = null;
+  [UI] private Box _vboxGallery = null;
+  [UI] private ScrolledWindow _scrolledUpdates = null;
+  [UI] private ScrolledWindow _scrolledGallery = null;
+  [UI] private EventBox _eboxRepoUpdates = null;
+  [UI] private EventBox _eboxRepo = null;
+  [UI] private Label _labelUpdates = null;
+  [UI] private Button _buttonUpdateAll = null;
+  [UI] private Button _buttonRefreshUpdates = null;
+  [UI] private Button _buttonRefresh = null;
+  [UI] private Button _buttonInstallFromFile = null;
+  [UI] private Notebook _notebook = null;
+  [UI] private EventBox _eventbox1 = null;
+  [UI] private EventBox _eventbox2 = null;
+  [UI] private EventBox _eventbox3 = null;
+
+  //Manually fill in from the UI File
+  private AddinInfoView _addininfoInstalled;
+
+  private AddinInfoView _addininfoGallery;
+  private AddinInfoView _addininfoUpdates;
+
+  private AddinTreeWidget _tree;
+  private AddinTreeWidget _galleryTree;
+  private AddinTreeWidget _updatesTree;
+
+  private SetupService _service = new SetupService();
+  private ListStore _repoStore;
+  private int _lastRepoActive;
+  private SearchEntry _filterEntry;
+  private Label _installedTabLabel;
+  private Label _updatesTabLabel;
+  private Label _galleryTabLabel;
+
+  private const string AllRepoMarker = "__ALL";
+  private const string ManageRepoMarker = "__MANAGE";
+
+  internal bool AllowInstall
   {
-    //Connected from the UI file
-    [UI] TreeView _addinTree = null;
-    [UI] TreeView _galleryTreeView = null;
-    [UI] TreeView _updatesTreeView = null;
-    [UI] ComboBox _repoCombo = null;
-    [UI] Box _vboxUpdates = null;
-    [UI] Box _vboxGallery = null;
-    [UI] ScrolledWindow _scrolledUpdates = null;
-    [UI] ScrolledWindow _scrolledGallery = null;
-    [UI] EventBox _eboxRepoUpdates = null;
-    [UI] EventBox _eboxRepo = null;
-    [UI] Label _labelUpdates = null;
-    [UI] Button _buttonUpdateAll = null;
-    [UI] Button _buttonRefreshUpdates = null;
-    [UI] Button _buttonRefresh = null;
-    [UI] Button _buttonInstallFromFile = null;
-    [UI] Notebook _notebook = null;
-    [UI] EventBox _eventbox1 = null;
-    [UI] EventBox _eventbox2 = null;
-    [UI] EventBox _eventbox3 = null;
-
-    //Manually fill in from the UI File
-    AddinInfoView _addininfoInstalled;
-    AddinInfoView _addininfoGallery;
-    AddinInfoView _addininfoUpdates;
-
-    AddinTreeWidget _tree;
-    AddinTreeWidget _galleryTree;
-    AddinTreeWidget _updatesTree;
-
-    SetupService _service = new SetupService ();
-    ListStore _repoStore;
-    int _lastRepoActive;
-    SearchEntry _filterEntry;
-    Label _installedTabLabel;
-    Label _updatesTabLabel;
-    Label _galleryTabLabel;
-
-    const string AllRepoMarker = "__ALL";
-    const string ManageRepoMarker = "__MANAGE";
-
-    internal bool AllowInstall
+    set
     {
-      set {
-        _addininfoInstalled.AllowInstall = value;
-        _addininfoGallery.AllowInstall = value;
-        _addininfoUpdates.AllowInstall = value;
-      }
+      _addininfoInstalled.AllowInstall = value;
+      _addininfoGallery.AllowInstall = value;
+      _addininfoUpdates.AllowInstall = value;
     }
+  }
 
-    public AddinManagerDialog (Builder builder, IntPtr handle): base (handle)
+  public AddinManagerDialog(Builder builder, IntPtr handle) : base(handle)
+  {
+    builder.Autoconnect(this);
+    //      TransientFor = parent;
+    //      HasSeparator = false;
+    _addininfoInstalled = new AddinInfoView();
+    _addininfoInstalled.InstallClicked += OnInstallClicked;
+    _addininfoInstalled.UninstallClicked += OnUninstallClicked;
+    _addininfoInstalled.UpdateClicked += OnUpdateClicked;
+    _addininfoInstalled.EnableDisableClicked += OnEnableDisableClicked;
+    _eventbox2.Child = _addininfoInstalled;
+    _addininfoGallery = new AddinInfoView();
+    _addininfoGallery.InstallClicked += OnInstallClicked;
+    _addininfoGallery.UninstallClicked += OnUninstallClicked;
+    _addininfoGallery.UpdateClicked += OnUpdateClicked;
+    _addininfoGallery.EnableDisableClicked += OnEnableDisableClicked;
+    _eventbox1.Child = _addininfoGallery;
+    _addininfoUpdates = new AddinInfoView();
+    _addininfoUpdates.InstallClicked += OnInstallClicked;
+    _addininfoUpdates.UninstallClicked += OnUninstallClicked;
+    _addininfoUpdates.UpdateClicked += OnUpdateClicked;
+    _addininfoUpdates.EnableDisableClicked += OnEnableDisableClicked;
+    _eventbox3.Child = _addininfoUpdates;
+
+    //      Services.PlaceDialog (this, parent);
+
+    _addininfoInstalled.Init(_service);
+    _addininfoGallery.Init(_service);
+
+    _addinTree.Selection.Mode = SelectionMode.Multiple;
+    _tree = new AddinTreeWidget(_addinTree);
+    _addinTree.Selection.Changed += OnSelectionChanged;
+    _tree.VersionVisible = false;
+
+    _galleryTreeView.Selection.Mode = SelectionMode.Multiple;
+    _galleryTree = new AddinTreeWidget(_galleryTreeView);
+    _galleryTree.VersionVisible = false;
+    _galleryTree.ShowInstalledMarkers = true;
+    _galleryTreeView.Selection.Changed += OnGallerySelectionChanged;
+
+    _updatesTreeView.Selection.Mode = SelectionMode.Multiple;
+    _updatesTree = new AddinTreeWidget(_updatesTreeView);
+    _updatesTree.VersionVisible = false;
+    _updatesTree.ShowCategories = false;
+    _updatesTree.ShowInstalledMarkers = true;
+    _updatesTreeView.Selection.Changed += OnGallerySelectionChanged;
+
+    //Wiring more buttons
+    _buttonUpdateAll.Clicked += OnUpdateAll;
+    _buttonRefreshUpdates.Clicked += OnButtonRefreshClicked;
+    _buttonRefresh.Clicked += OnButtonRefreshClicked;
+    _buttonInstallFromFile.Clicked += OnButtonInstallFromFileClicked;
+    _repoCombo.Changed += OnRepoComboChanged;
+
+    _repoStore = new ListStore(typeof(string), typeof(string));
+    _repoCombo.Model = _repoStore;
+    CellRendererText crt = new CellRendererText();
+    _repoCombo.PackStart(crt, true);
+    _repoCombo.AddAttribute(crt, "text", 0);
+    _repoCombo.RowSeparatorFunc = delegate (ITreeModel model, TreeIter iter)
     {
-      builder.Autoconnect (this);
-//      TransientFor = parent;
-//      HasSeparator = false;
-      _addininfoInstalled = new AddinInfoView ();
-      _addininfoInstalled.InstallClicked += OnInstallClicked;
-      _addininfoInstalled.UninstallClicked += OnUninstallClicked;
-      _addininfoInstalled.UpdateClicked += OnUpdateClicked;
-      _addininfoInstalled.EnableDisableClicked += OnEnableDisableClicked;
-      _eventbox2.Child = _addininfoInstalled;
-      _addininfoGallery = new AddinInfoView ();
-      _addininfoGallery.InstallClicked += OnInstallClicked;
-      _addininfoGallery.UninstallClicked += OnUninstallClicked;
-      _addininfoGallery.UpdateClicked += OnUpdateClicked;
-      _addininfoGallery.EnableDisableClicked += OnEnableDisableClicked;
-      _eventbox1.Child = _addininfoGallery;
-      _addininfoUpdates = new AddinInfoView ();
-      _addininfoUpdates.InstallClicked += OnInstallClicked;
-      _addininfoUpdates.UninstallClicked += OnUninstallClicked;
-      _addininfoUpdates.UpdateClicked += OnUpdateClicked;
-      _addininfoUpdates.EnableDisableClicked += OnEnableDisableClicked;
-      _eventbox3.Child = _addininfoUpdates;
+      string val = (string)model.GetValue(iter, 0);
+      return val == "---";
+    };
 
-//      Services.PlaceDialog (this, parent);
+    // Make sure the tree has the focus when switching tabs
 
-      _addininfoInstalled.Init (_service);
-      _addininfoGallery.Init (_service);
+    _vboxUpdates.FocusChain = new Widget[] { _scrolledUpdates, _eboxRepoUpdates };
+    _vboxGallery.FocusChain = new Widget[] { _scrolledGallery, _eboxRepo };
 
-      _addinTree.Selection.Mode = SelectionMode.Multiple;
-      _tree = new AddinTreeWidget (_addinTree);
-      _addinTree.Selection.Changed += OnSelectionChanged;
-      _tree.VersionVisible = false;
+    // Improve the look of the headers
 
-      _galleryTreeView.Selection.Mode = SelectionMode.Multiple;
-      _galleryTree = new AddinTreeWidget (_galleryTreeView);
-      _galleryTree.VersionVisible = false;
-      _galleryTree.ShowInstalledMarkers = true;
-      _galleryTreeView.Selection.Changed += OnGallerySelectionChanged;
+    Box tab = new Box(Orientation.Horizontal, 3);
+    tab.PackStart(new Image(Gdk.Pixbuf.LoadFromResource("plugin-22.png")), false, false, 0);
+    _installedTabLabel = new Label(Catalog.GetString("Installed"));
+    tab.PackStart(_installedTabLabel, true, true, 0);
+    tab.BorderWidth = 3;
+    tab.ShowAll();
+    _notebook.SetTabLabel(_notebook.GetNthPage(0), tab);
 
-      _updatesTreeView.Selection.Mode = SelectionMode.Multiple;
-      _updatesTree = new AddinTreeWidget (_updatesTreeView);
-      _updatesTree.VersionVisible = false;
-      _updatesTree.ShowCategories = false;
-      _updatesTree.ShowInstalledMarkers = true;
-      _updatesTreeView.Selection.Changed += OnGallerySelectionChanged;
+    tab = new Box(Orientation.Horizontal, 3);
+    tab.PackStart(new Image(Gdk.Pixbuf.LoadFromResource("plugin-update-22.png")), false, false, 0);
+    _updatesTabLabel = new Label(Catalog.GetString("Updates"));
+    tab.PackStart(_updatesTabLabel, true, true, 0);
+    tab.BorderWidth = 3;
+    tab.ShowAll();
+    _notebook.SetTabLabel(_notebook.GetNthPage(1), tab);
 
-      //Wiring more buttons
-      _buttonUpdateAll.Clicked += OnUpdateAll;
-      _buttonRefreshUpdates.Clicked += OnButtonRefreshClicked;
-      _buttonRefresh.Clicked += OnButtonRefreshClicked;
-      _buttonInstallFromFile.Clicked += OnButtonInstallFromFileClicked;
-      _repoCombo.Changed += OnRepoComboChanged;
+    tab = new Box(Orientation.Horizontal, 3);
+    tab.PackStart(new Image(Gdk.Pixbuf.LoadFromResource("update-16.png")), false, false, 0);
+    _galleryTabLabel = new Label(Catalog.GetString("Gallery"));
+    tab.PackStart(_galleryTabLabel, true, true, 0);
+    tab.BorderWidth = 3;
+    tab.ShowAll();
+    _notebook.SetTabLabel(_notebook.GetNthPage(2), tab);
 
-      _repoStore = new ListStore (typeof(string), typeof(string));
-      _repoCombo.Model = _repoStore;
-      CellRendererText crt = new CellRendererText ();
-      _repoCombo.PackStart (crt, true);
-      _repoCombo.AddAttribute (crt, "text", 0);
-      _repoCombo.RowSeparatorFunc = delegate(ITreeModel model, TreeIter iter) {
-        string val = (string) model.GetValue (iter, 0);
-        return val == "---";
-      };
+    // Gradient header for the updates and gallery tabs
 
-      // Make sure the tree has the focus when switching tabs
+    HeaderBox hb = new HeaderBox(1, 0, 1, 1);
+    hb.SetPadding(6, 6, 6, 6);
+    hb.GradientBackround = true;
+    hb.Show();
+    hb.Replace(_eboxRepo);
 
-      _vboxUpdates.FocusChain = new Widget [] { _scrolledUpdates, _eboxRepoUpdates };
-      _vboxGallery.FocusChain = new Widget [] { _scrolledGallery, _eboxRepo };
+    hb = new HeaderBox(1, 0, 1, 1);
+    hb.SetPadding(6, 6, 6, 6);
+    hb.GradientBackround = true;
+    hb.Show();
+    hb.Replace(_eboxRepoUpdates);
 
-      // Improve the look of the headers
+    InsertFilterEntry();
 
-      Box tab = new Box (Orientation.Horizontal, 3);
-      tab.PackStart (new Image (Gdk.Pixbuf.LoadFromResource ("plugin-22.png")), false, false, 0);
-      _installedTabLabel = new Label (Catalog.GetString ("Installed"));
-      tab.PackStart (_installedTabLabel, true, true, 0);
-      tab.BorderWidth = 3;
-      tab.ShowAll ();
-      _notebook.SetTabLabel (_notebook.GetNthPage (0), tab);
+    FillRepos();
+    _repoCombo.Active = 0;
 
-      tab = new Box (Orientation.Horizontal, 3);
-      tab.PackStart (new Image (Gdk.Pixbuf.LoadFromResource ("plugin-update-22.png")), false, false, 0);
-      _updatesTabLabel = new Label (Catalog.GetString ("Updates"));
-      tab.PackStart (_updatesTabLabel, true, true, 0);
-      tab.BorderWidth = 3;
-      tab.ShowAll ();
-      _notebook.SetTabLabel (_notebook.GetNthPage (1), tab);
+    LoadAll();
 
-      tab = new Box (Orientation.Horizontal, 3);
-      tab.PackStart (new Image (Gdk.Pixbuf.LoadFromResource ("update-16.png")), false, false, 0);
-      _galleryTabLabel = new Label (Catalog.GetString ("Gallery"));
-      tab.PackStart (_galleryTabLabel, true, true, 0);
-      tab.BorderWidth = 3;
-      tab.ShowAll ();
-      _notebook.SetTabLabel (_notebook.GetNthPage (2), tab);
+    ShowAll();
+  }
 
-      // Gradient header for the updates and gallery tabs
+  private void InsertFilterEntry()
+  {
+    _filterEntry = new SearchEntry();
+    _filterEntry.Entry.SetSizeRequest(200, GtkWidgets.PreferredSize(_filterEntry.Entry).Height);
+    _filterEntry.Show();
+    _notebook.SizeAllocated += delegate
+    {
+      RepositionFilter();
+    };
+    _filterEntry.TextChanged += delegate
+    {
+      _tree.SetFilter(_filterEntry.Text);
+      _galleryTree.SetFilter(_filterEntry.Text);
+      _updatesTree.SetFilter(_filterEntry.Text);
+      LoadAll();
+      _addinTree.ExpandAll();
+      _galleryTreeView.ExpandAll();
+    };
+    RepositionFilter();
+  }
 
-      HeaderBox hb = new HeaderBox (1, 0, 1, 1);
-      hb.SetPadding (6,6,6,6);
-      hb.GradientBackround = true;
-      hb.Show ();
-      hb.Replace (_eboxRepo);
+  private void RepositionFilter()
+  {
+    var size = GtkWidgets.PreferredSize(_filterEntry);
+    int w = size.Width;
+    int h = size.Height;
+    var alloc = _notebook.Allocation;
+    _filterEntry.SetAllocation(new Gdk.Rectangle(alloc.Left + alloc.Width - 1 - w, alloc.Y, w, h));
+  }
 
-      hb = new HeaderBox (1, 0, 1, 1);
-      hb.SetPadding (6,6,6,6);
-      hb.GradientBackround = true;
-      hb.Show ();
-      hb.Replace (_eboxRepoUpdates);
+  protected override void OnShown()
+  {
+    base.OnShown();
+    _filterEntry.Parent = _notebook;
+  }
 
-      InsertFilterEntry ();
+  //    public override void Dispose ()
+  //    {
+  //      base.Dispose ();
+  //      Destroy ();
+  //    }
 
-      FillRepos ();
-      _repoCombo.Active = 0;
+  internal void OnSelectionChanged(object sender, EventArgs args)
+  {
+    UpdateAddinInfo();
+  }
 
-      LoadAll ();
-
-      ShowAll ();
+  internal void OnManageRepos(object sender, EventArgs e)
+  {
+    Gtk.Builder builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.ManageSitesDialog.ui", null);
+    ManageSitesDialog dlg = new ManageSitesDialog(_service, builder, builder.GetRawOwnedObject("ManageSitesDialog"));
+    try
+    {
+      dlg.Run();
     }
-
-    void InsertFilterEntry ()
+    finally
     {
-      _filterEntry = new SearchEntry ();
-      _filterEntry.Entry.SetSizeRequest (200, GtkWidgets.PreferredSize (_filterEntry.Entry).Height);
-      _filterEntry.Show ();
-      _notebook.SizeAllocated += delegate {
-        RepositionFilter ();
-      };
-      _filterEntry.TextChanged += delegate {
-        _tree.SetFilter (_filterEntry.Text);
-        _galleryTree.SetFilter (_filterEntry.Text);
-        _updatesTree.SetFilter (_filterEntry.Text);
-        LoadAll ();
-        _addinTree.ExpandAll ();
-        _galleryTreeView.ExpandAll ();
-      };
-      RepositionFilter ();
+      dlg.Destroy();
     }
+  }
 
-    void RepositionFilter ()
+  private void LoadAll()
+  {
+    LoadInstalled();
+    LoadGallery();
+    LoadUpdates();
+    UpdateAddinInfo();
+  }
+
+  private void UpdateAddinInfo()
+  {
+    _addininfoInstalled.ShowAddins(_tree.ActiveAddinsData);
+    _addininfoGallery.ShowAddins(_galleryTree.ActiveAddinsData);
+    _addininfoUpdates.ShowAddins(_updatesTree.ActiveAddinsData);
+  }
+
+  private void LoadInstalled()
+  {
+    object s = _tree.SaveStatus();
+
+    int count = 0;
+    _tree.Clear();
+    foreach (Addin ainfo in AddinManager.Registry.GetModules(AddinSearchFlags.IncludeAddins | AddinSearchFlags.LatestVersionsOnly))
     {
-      var size = GtkWidgets.PreferredSize (_filterEntry);
-      int w = size.Width;
-      int h = size.Height;
-      var alloc = _notebook.Allocation;
-      _filterEntry.SetAllocation (new Gdk.Rectangle (alloc.Left + alloc.Width - 1 - w, alloc.Y, w, h));
-    }
-
-    protected override void OnShown ()
-    {
-      base.OnShown ();
-      _filterEntry.Parent = _notebook;
-    }
-
-//    public override void Dispose ()
-//    {
-//      base.Dispose ();
-//      Destroy ();
-//    }
-
-    internal void OnSelectionChanged (object sender, EventArgs args)
-    {
-      UpdateAddinInfo ();
-    }
-
-    internal void OnManageRepos (object sender, EventArgs e)
-    {
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.ManageSitesDialog.ui", null);
-      ManageSitesDialog dlg = new ManageSitesDialog (_service, builder, builder.GetRawOwnedObject ("ManageSitesDialog"));
-      try {
-        dlg.Run ();
-      } finally {
-        dlg.Destroy ();
-      }
-    }
-
-    void LoadAll ()
-    {
-      LoadInstalled ();
-      LoadGallery ();
-      LoadUpdates ();
-      UpdateAddinInfo ();
-    }
-
-    void UpdateAddinInfo ()
-    {
-      _addininfoInstalled.ShowAddins (_tree.ActiveAddinsData);
-      _addininfoGallery.ShowAddins (_galleryTree.ActiveAddinsData);
-      _addininfoUpdates.ShowAddins (_updatesTree.ActiveAddinsData);
-    }
-
-    void LoadInstalled ()
-    {
-      object s = _tree.SaveStatus ();
-
-      int count = 0;
-      _tree.Clear ();
-      foreach (Addin ainfo in AddinManager.Registry.GetModules (AddinSearchFlags.IncludeAddins | AddinSearchFlags.LatestVersionsOnly)) {
-        if (Services.InApplicationNamespace (_service, ainfo.Id) && !ainfo.Description.IsHidden) {
-          IAddinHeader ah = SetupService.GetAddinHeader (ainfo);
-          if (IsFiltered (ah))
-            continue;
-          AddinStatus st = AddinStatus.Installed;
-          if (!ainfo.Enabled || Services.GetMissingDependencies (ainfo).Any())
-            st |= AddinStatus.Disabled;
-          if (_addininfoInstalled.GetUpdate (ainfo) != null)
-            st |= AddinStatus.HasUpdate;
-          _tree.AddAddin (ah, ainfo, st);
-          count++;
-        }
-      }
-
-      if (count > 0)
-        _tree.RestoreStatus (s);
-      else
-        _tree.ShowEmptyMessage ();
-
-      UpdateAddinInfo ();
-
-      _installedTabLabel.Text = Catalog.GetString ("Installed");
-
-      if (_filterEntry.Text.Length != 0 && count > 0)
-        _installedTabLabel.Text += " (" + count + ")";
-    }
-
-    void FillRepos ()
-    {
-      int i = _repoCombo.Active;
-      _repoStore.Clear ();
-
-      _repoStore.AppendValues (Catalog.GetString ("All repositories"), AllRepoMarker);
-
-      foreach (IAddinRepository rep in _service.Repositories.GetRepositories ()) {
-        if (rep.Enabled)
-          _repoStore.AppendValues (rep.Title, rep.Url);
-      }
-      _repoStore.AppendValues ("---", "");
-      _repoStore.AppendValues (Catalog.GetString ("Manage Repositories..."), ManageRepoMarker);
-      _repoCombo.Active = i;
-    }
-
-    string GetRepoSelection ()
-    {
-      Gtk.TreeIter iter;
-      if (!_repoCombo.GetActiveIter (out iter))
-        return null;
-      return (string) _repoStore.GetValue (iter, 1);
-    }
-
-    void LoadGallery ()
-    {
-      object s = _galleryTree.SaveStatus ();
-
-      _galleryTree.Clear ();
-
-      string rep = GetRepoSelection ();
-
-      IAddinRepositoryEntry[] reps;
-      if (rep == AllRepoMarker)
-        reps = _service.Repositories.GetAvailableAddins (RepositorySearchFlags.LatestVersionsOnly);
-      else
-        reps = _service.Repositories.GetAvailableAddins (rep, RepositorySearchFlags.LatestVersionsOnly);
-
-      int count = 0;
-
-      foreach (IAddinRepositoryEntry arep in reps)
+      if (Services.InApplicationNamespace(_service, ainfo.Id) && !ainfo.Description.IsHidden)
       {
-        if (!Services.InApplicationNamespace (_service, arep.Addin.Id))
+        IAddinHeader ah = SetupService.GetAddinHeader(ainfo);
+        if (IsFiltered(ah))
           continue;
 
-        if (IsFiltered (arep.Addin))
-          continue;
+        AddinStatus st = AddinStatus.Installed;
+        if (!ainfo.Enabled || Services.GetMissingDependencies(ainfo).Any())
+          st |= AddinStatus.Disabled;
 
-        AddinStatus status = AddinStatus.NotInstalled;
+        if (_addininfoInstalled.GetUpdate(ainfo) != null)
+          st |= AddinStatus.HasUpdate;
 
-        // Find whatever version is installed
-        Addin sinfo = AddinManager.Registry.GetAddin (Addin.GetIdName (arep.Addin.Id));
-
-        if (sinfo != null) {
-          status |= AddinStatus.Installed;
-          if (!sinfo.Enabled || Services.GetMissingDependencies (sinfo).Any())
-            status |= AddinStatus.Disabled;
-          if (Addin.CompareVersions (sinfo.Version, arep.Addin.Version) > 0)
-            status |= AddinStatus.HasUpdate;
-        }
-        _galleryTree.AddAddin (arep.Addin, arep, status);
+        _tree.AddAddin(ah, ainfo, st);
         count++;
       }
-
-      if (count > 0)
-        _galleryTree.RestoreStatus (s);
-      else
-        _galleryTree.ShowEmptyMessage ();
-
-      _galleryTabLabel.Text = Catalog.GetString ("Gallery");
-
-      if (_filterEntry.Text.Length != 0 && count > 0)
-        _galleryTabLabel.Text += " (" + count + ")";
     }
 
-    void LoadUpdates ()
+    if (count > 0)
+      _tree.RestoreStatus(s);
+    else
+      _tree.ShowEmptyMessage();
+
+    UpdateAddinInfo();
+
+    _installedTabLabel.Text = Catalog.GetString("Installed");
+
+    if (_filterEntry.Text.Length != 0 && count > 0)
+      _installedTabLabel.Text += " (" + count + ")";
+  }
+
+  private void FillRepos()
+  {
+    int i = _repoCombo.Active;
+    _repoStore.Clear();
+
+    _repoStore.AppendValues(Catalog.GetString("All repositories"), AllRepoMarker);
+
+    foreach (IAddinRepository rep in _service.Repositories.GetRepositories())
     {
-      object s = _updatesTree.SaveStatus ();
+      if (rep.Enabled)
+        _repoStore.AppendValues(rep.Title, rep.Url);
+    }
 
-      _updatesTree.Clear ();
+    _repoStore.AppendValues("---", "");
+    _repoStore.AppendValues(Catalog.GetString("Manage Repositories..."), ManageRepoMarker);
+    _repoCombo.Active = i;
+  }
 
-      IAddinRepositoryEntry[] reps;
-      reps = _service.Repositories.GetAvailableAddins (RepositorySearchFlags.LatestVersionsOnly);
+  private string GetRepoSelection()
+  {
+    Gtk.TreeIter iter;
+    if (!_repoCombo.GetActiveIter(out iter))
+      return null;
 
-      int count = 0;
+    return (string)_repoStore.GetValue(iter, 1);
+  }
 
-      foreach (IAddinRepositoryEntry arep in reps)
+  private void LoadGallery()
+  {
+    object s = _galleryTree.SaveStatus();
+
+    _galleryTree.Clear();
+
+    string rep = GetRepoSelection();
+
+    IAddinRepositoryEntry[] reps;
+    if (rep == AllRepoMarker)
+      reps = _service.Repositories.GetAvailableAddins(RepositorySearchFlags.LatestVersionsOnly);
+    else
+      reps = _service.Repositories.GetAvailableAddins(rep, RepositorySearchFlags.LatestVersionsOnly);
+
+    int count = 0;
+
+    foreach (IAddinRepositoryEntry arep in reps)
+    {
+      if (!Services.InApplicationNamespace(_service, arep.Addin.Id))
+        continue;
+
+      if (IsFiltered(arep.Addin))
+        continue;
+
+      AddinStatus status = AddinStatus.NotInstalled;
+
+      // Find whatever version is installed
+      Addin sinfo = AddinManager.Registry.GetAddin(Addin.GetIdName(arep.Addin.Id));
+
+      if (sinfo != null)
       {
-        if (!Services.InApplicationNamespace (_service, arep.Addin.Id))
-          continue;
-
-        // Find whatever version is installed
-        Addin sinfo = AddinManager.Registry.GetAddin (Addin.GetIdName (arep.Addin.Id));
-        if (sinfo == null || !sinfo.Enabled || Addin.CompareVersions (sinfo.Version, arep.Addin.Version) <= 0)
-          continue;
-
-        if (IsFiltered (arep.Addin))
-          continue;
-
-        AddinStatus status = AddinStatus.Installed;
-        if (!sinfo.Enabled || Services.GetMissingDependencies (sinfo).Any())
+        status |= AddinStatus.Installed;
+        if (!sinfo.Enabled || Services.GetMissingDependencies(sinfo).Any())
           status |= AddinStatus.Disabled;
-
-        _updatesTree.AddAddin (arep.Addin, arep, status | AddinStatus.HasUpdate);
-        count++;
+        if (Addin.CompareVersions(sinfo.Version, arep.Addin.Version) > 0)
+          status |= AddinStatus.HasUpdate;
       }
 
-      _labelUpdates.Text = string.Format (Catalog.GetPluralString ("{0} update available", "{0} updates available", count), count);
-      _updatesTabLabel.Text = Catalog.GetString ("Updates");
-      if (count > 0)
-        _updatesTabLabel.Text += " (" + count + ")";
-
-      _buttonUpdateAll.Visible = count > 0;
-
-      if (count > 0)
-        _updatesTree.RestoreStatus (s);
-      else
-        _updatesTree.ShowEmptyMessage ();
+      _galleryTree.AddAddin(arep.Addin, arep, status);
+      count++;
     }
 
-    bool IsFiltered (IAddinHeader ah)
+    if (count > 0)
+      _galleryTree.RestoreStatus(s);
+    else
+      _galleryTree.ShowEmptyMessage();
+
+    _galleryTabLabel.Text = Catalog.GetString("Gallery");
+
+    if (_filterEntry.Text.Length != 0 && count > 0)
+      _galleryTabLabel.Text += " (" + count + ")";
+  }
+
+  private void LoadUpdates()
+  {
+    object s = _updatesTree.SaveStatus();
+
+    _updatesTree.Clear();
+
+    IAddinRepositoryEntry[] reps;
+    reps = _service.Repositories.GetAvailableAddins(RepositorySearchFlags.LatestVersionsOnly);
+
+    int count = 0;
+
+    foreach (IAddinRepositoryEntry arep in reps)
     {
-      if (_filterEntry.Text.Length == 0)
-        return false;
-      if (ah.Name.IndexOf (_filterEntry.Text, StringComparison.CurrentCultureIgnoreCase) != -1)
-        return false;
-      if (ah.Description.IndexOf (_filterEntry.Text, StringComparison.CurrentCultureIgnoreCase) != -1)
-        return false;
-      if (ah.Id.IndexOf (_filterEntry.Text, StringComparison.CurrentCultureIgnoreCase) != -1)
-        return false;
-      return true;
+      if (!Services.InApplicationNamespace(_service, arep.Addin.Id))
+        continue;
+
+      // Find whatever version is installed
+      Addin sinfo = AddinManager.Registry.GetAddin(Addin.GetIdName(arep.Addin.Id));
+      if (sinfo == null || !sinfo.Enabled || Addin.CompareVersions(sinfo.Version, arep.Addin.Version) <= 0)
+        continue;
+
+      if (IsFiltered(arep.Addin))
+        continue;
+
+      AddinStatus status = AddinStatus.Installed;
+      if (!sinfo.Enabled || Services.GetMissingDependencies(sinfo).Any())
+        status |= AddinStatus.Disabled;
+
+      _updatesTree.AddAddin(arep.Addin, arep, status | AddinStatus.HasUpdate);
+      count++;
     }
 
-    void ManageSites ()
+    _labelUpdates.Text = string.Format(Catalog.GetPluralString("{0} update available", "{0} updates available", count), count);
+    _updatesTabLabel.Text = Catalog.GetString("Updates");
+    if (count > 0)
+      _updatesTabLabel.Text += " (" + count + ")";
+
+    _buttonUpdateAll.Visible = count > 0;
+
+    if (count > 0)
+      _updatesTree.RestoreStatus(s);
+    else
+      _updatesTree.ShowEmptyMessage();
+  }
+
+  private bool IsFiltered(IAddinHeader ah)
+  {
+    if (_filterEntry.Text.Length == 0)
+      return false;
+
+    if (ah.Name.Contains(_filterEntry.Text, StringComparison.CurrentCultureIgnoreCase))
+      return false;
+
+    if (ah.Description.Contains(_filterEntry.Text, StringComparison.CurrentCultureIgnoreCase))
+      return false;
+
+    if (ah.Id.Contains(_filterEntry.Text, StringComparison.CurrentCultureIgnoreCase))
+      return false;
+    return true;
+  }
+
+  private void ManageSites()
+  {
+    Gtk.Builder builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.ManageSitesDialog.ui", null);
+    ManageSitesDialog dlg = new ManageSitesDialog(_service, builder, builder.GetRawOwnedObject("ManageSitesDialog"));
+    try
     {
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.ManageSitesDialog.ui", null);
-      ManageSitesDialog dlg = new ManageSitesDialog (_service, builder, builder.GetRawOwnedObject ("ManageSitesDialog"));
-      try {
-        dlg.Run ();
-        _repoCombo.Active = _lastRepoActive;
-        FillRepos ();
-      } finally {
-        dlg.Destroy ();
+      dlg.Run();
+      _repoCombo.Active = _lastRepoActive;
+      FillRepos();
+    }
+    finally
+    {
+      dlg.Destroy();
+    }
+  }
+
+  protected virtual void OnRepoComboChanged(object sender, System.EventArgs e)
+  {
+    if (GetRepoSelection() == ManageRepoMarker)
+      ManageSites();
+    else
+      LoadGallery();
+
+    _lastRepoActive = _repoCombo.Active;
+  }
+
+  protected virtual void OnGallerySelectionChanged(object sender, System.EventArgs e)
+  {
+    UpdateAddinInfo();
+  }
+
+  protected virtual void OnButtonRefreshClicked(object sender, System.EventArgs e)
+  {
+    Gtk.Builder builder = new(null, "Lite.Addins.GuiGtk3.interfaces.ProgressDialog.ui", null);
+    ProgressDialog pdlg = new(builder, builder.GetRawOwnedObject("ProgressDialog"));
+
+    pdlg.Show();
+    pdlg.SetMessage(AddinManager.CurrentLocalizer.GetString("Updating repository"));
+    bool updateDone = false;
+
+    Thread t = new Thread(delegate ()
+    {
+      try
+      {
+        _service.Repositories.UpdateAllRepositories(pdlg);
       }
-    }
-
-    protected virtual void OnRepoComboChanged (object sender, System.EventArgs e)
-    {
-      if (GetRepoSelection () == ManageRepoMarker)
-        ManageSites ();
-      else
-        LoadGallery ();
-      _lastRepoActive = _repoCombo.Active;
-    }
-
-    protected virtual void OnGallerySelectionChanged (object sender, System.EventArgs e)
-    {
-      UpdateAddinInfo ();
-    }
-
-    protected virtual void OnButtonRefreshClicked (object sender, System.EventArgs e)
-    {
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.ProgressDialog.ui", null);
-      ProgressDialog pdlg = new ProgressDialog (builder, builder.GetRawOwnedObject ("ProgressDialog"));
-      pdlg.Show ();
-      pdlg.SetMessage (AddinManager.CurrentLocalizer.GetString ("Updating repository"));
-      bool updateDone = false;
-
-      Thread t = new Thread (delegate () {
-        try {
-          _service.Repositories.UpdateAllRepositories (pdlg);
-        } finally {
-          updateDone = true;
-        }
-      });
-      t.Start ();
-      while (!updateDone) {
-        while (Gtk.Application.EventsPending ())
-          Gtk.Application.RunIteration ();
-        Thread.Sleep (50);
+      finally
+      {
+        updateDone = true;
       }
-      pdlg.Destroy ();
-      LoadGallery ();
-      LoadUpdates ();
-    }
-
-    protected virtual void OnInstallClicked (object sender, System.EventArgs e)
+    });
+    t.Start();
+    while (!updateDone)
     {
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
-      InstallDialog dlg = new InstallDialog (_service, builder, builder.GetRawOwnedObject ("InstallDialog"));
-      try {
-        List<IAddinRepositoryEntry> selectedEntry = ((AddinInfoView)sender).SelectedEntries;
-        dlg.InitForInstall (selectedEntry.ToArray ());
-        if (dlg.Run () == (int) Gtk.ResponseType.Ok)
-          LoadAll ();
-      } finally {
-        dlg.Destroy ();
-      }
+      while (Gtk.Application.EventsPending())
+        Gtk.Application.RunIteration();
+
+      Thread.Sleep(50);
     }
 
-    protected virtual void OnUninstallClicked (object sender, System.EventArgs e)
-    {
-      List<Addin> selectedAddin = ((AddinInfoView)sender).SelectedAddins;
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
-      InstallDialog dlg = new InstallDialog (_service, builder, builder.GetRawOwnedObject ("InstallDialog"));
-      try {
-        dlg.InitForUninstall (selectedAddin.ToArray ());
-        if (dlg.Run () == (int) Gtk.ResponseType.Ok) {
-          LoadAll ();
-        }
-      } finally {
-        dlg.Destroy ();
-      }
-    }
+    pdlg.Destroy();
+    LoadGallery();
+    LoadUpdates();
+  }
 
-    protected virtual void OnUpdateClicked (object sender, System.EventArgs e)
+  protected virtual void OnInstallClicked(object sender, System.EventArgs e)
+  {
+    Gtk.Builder builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
+    InstallDialog dlg = new InstallDialog(_service, builder, builder.GetRawOwnedObject("InstallDialog"));
+    try
     {
       List<IAddinRepositoryEntry> selectedEntry = ((AddinInfoView)sender).SelectedEntries;
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
-      InstallDialog dlg = new InstallDialog (_service, builder, builder.GetRawOwnedObject ("InstallDialog"));
-      try {
-        dlg.InitForInstall (selectedEntry.ToArray ());
-        if (dlg.Run () == (int) Gtk.ResponseType.Ok)
-          LoadAll ();
-      } finally {
-        dlg.Destroy ();
+      dlg.InitForInstall(selectedEntry.ToArray());
+      if (dlg.Run() == (int)Gtk.ResponseType.Ok)
+        LoadAll();
+    }
+    finally
+    {
+      dlg.Destroy();
+    }
+  }
+
+  protected virtual void OnUninstallClicked(object sender, System.EventArgs e)
+  {
+    List<Addin> selectedAddin = ((AddinInfoView)sender).SelectedAddins;
+    Gtk.Builder builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
+    InstallDialog dlg = new InstallDialog(_service, builder, builder.GetRawOwnedObject("InstallDialog"));
+    try
+    {
+      dlg.InitForUninstall(selectedAddin.ToArray());
+      if (dlg.Run() == (int)Gtk.ResponseType.Ok)
+        LoadAll();
+    }
+    finally
+    {
+      dlg.Destroy();
+    }
+  }
+
+  protected virtual void OnUpdateClicked(object sender, System.EventArgs e)
+  {
+    List<IAddinRepositoryEntry> selectedEntry = ((AddinInfoView)sender).SelectedEntries;
+    Gtk.Builder builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
+    InstallDialog dlg = new InstallDialog(_service, builder, builder.GetRawOwnedObject("InstallDialog"));
+
+    try
+    {
+      dlg.InitForInstall(selectedEntry.ToArray());
+      if (dlg.Run() == (int)Gtk.ResponseType.Ok)
+        LoadAll();
+    }
+    finally
+    {
+      dlg.Destroy();
+    }
+  }
+
+  protected virtual void OnEnableDisableClicked(object sender, System.EventArgs e)
+  {
+    try
+    {
+      foreach (Addin a in ((AddinInfoView)sender).SelectedAddins)
+      {
+        a.Enabled = !a.Enabled;
       }
+
+      LoadAll();
+    }
+    catch (Exception ex)
+    {
+      Services.ShowError(ex, null, this, true);
+    }
+  }
+
+  protected virtual void OnUpdateAll(object sender, System.EventArgs e)
+  {
+    object[] data = _updatesTree.AddinsData;
+    IAddinRepositoryEntry[] entries = new IAddinRepositoryEntry[data.Length];
+    Array.Copy(data, entries, data.Length);
+    Gtk.Builder builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
+    InstallDialog dlg = new InstallDialog(_service, builder, builder.GetRawOwnedObject("InstallDialog"));
+    try
+    {
+      dlg.InitForInstall(entries);
+      if (dlg.Run() == (int)Gtk.ResponseType.Ok)
+        LoadAll();
+    }
+    finally
+    {
+      dlg.Destroy();
+    }
+  }
+
+  private static string _lastFolder;
+
+  protected virtual void OnButtonInstallFromFileClicked(object sender, System.EventArgs e)
+  {
+    string[] files;
+    Gtk.FileChooserDialog dlg = new Gtk.FileChooserDialog(Catalog.GetString("Install Extension Package"), this, FileChooserAction.Open);
+    try
+    {
+      if (_lastFolder != null)
+        dlg.SetCurrentFolder(_lastFolder);
+      else
+        dlg.SetCurrentFolder(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+      dlg.SelectMultiple = true;
+
+      Gtk.FileFilter f = new Gtk.FileFilter();
+      f.AddPattern("*.mpack");
+      f.Name = Catalog.GetString("Extension packages");
+      dlg.AddFilter(f);
+
+      f = new Gtk.FileFilter();
+      f.AddPattern("*");
+      f.Name = Catalog.GetString("All files");
+      dlg.AddFilter(f);
+
+      dlg.AddButton(Lite.Addins.Gui.GtkCatalog.GetString("_Cancel"), ResponseType.Cancel);
+      dlg.AddButton(Lite.Addins.Gui.GtkCatalog.GetString("_Open"), ResponseType.Ok);
+      if (dlg.Run() != (int)Gtk.ResponseType.Ok)
+        return;
+      files = dlg.Filenames;
+      _lastFolder = dlg.CurrentFolder;
+    }
+    finally
+    {
+      dlg.Destroy();
     }
 
-    protected virtual void OnEnableDisableClicked (object sender, System.EventArgs e)
+    Gtk.Builder builder = new Gtk.Builder(null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
+    InstallDialog idlg = new InstallDialog(_service, builder, builder.GetRawOwnedObject("InstallDialog"));
+    try
     {
-      try {
-        foreach (Addin a in ((AddinInfoView)sender).SelectedAddins) {
-          a.Enabled = !a.Enabled;
-        }
-        LoadAll ();
-      }
-      catch (Exception ex) {
-        Services.ShowError (ex, null, this, true);
-      }
+      idlg.InitForInstall(files);
+      if (idlg.Run() == (int)Gtk.ResponseType.Ok)
+        LoadAll();
     }
-
-    protected virtual void OnUpdateAll (object sender, System.EventArgs e)
+    finally
     {
-      object[] data = _updatesTree.AddinsData;
-      IAddinRepositoryEntry[] entries = new IAddinRepositoryEntry [data.Length];
-      Array.Copy (data, entries, data.Length);
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
-      InstallDialog dlg = new InstallDialog (_service, builder, builder.GetRawOwnedObject ("InstallDialog"));
-      try {
-        dlg.InitForInstall (entries);
-        if (dlg.Run () == (int) Gtk.ResponseType.Ok)
-          LoadAll ();
-      } finally {
-        dlg.Destroy ();
-      }
-    }
-
-    static string _lastFolder;
-
-    protected virtual void OnButtonInstallFromFileClicked (object sender, System.EventArgs e)
-    {
-      string[] files;
-      Gtk.FileChooserDialog dlg = new Gtk.FileChooserDialog (Catalog.GetString ("Install Extension Package"), this, FileChooserAction.Open);
-      try {
-        if (_lastFolder != null)
-          dlg.SetCurrentFolder (_lastFolder);
-        else
-          dlg.SetCurrentFolder (Environment.GetFolderPath (Environment.SpecialFolder.UserProfile));
-        dlg.SelectMultiple = true;
-
-        Gtk.FileFilter f = new Gtk.FileFilter ();
-        f.AddPattern ("*.mpack");
-        f.Name = Catalog.GetString ("Extension packages");
-        dlg.AddFilter (f);
-
-        f = new Gtk.FileFilter ();
-        f.AddPattern ("*");
-        f.Name = Catalog.GetString ("All files");
-        dlg.AddFilter (f);
-
-        dlg.AddButton (Lite.Addins.Gui.GtkCatalog.GetString ("_Cancel"), ResponseType.Cancel);
-        dlg.AddButton (Lite.Addins.Gui.GtkCatalog.GetString ("_Open"), ResponseType.Ok);
-        if (dlg.Run () != (int) Gtk.ResponseType.Ok)
-          return;
-        files = dlg.Filenames;
-        _lastFolder = dlg.CurrentFolder;
-      } finally {
-        dlg.Destroy ();
-      }
-
-      Gtk.Builder builder = new Gtk.Builder (null, "Lite.Addins.GuiGtk3.interfaces.InstallDialog.ui", null);
-      InstallDialog idlg = new InstallDialog (_service, builder, builder.GetRawOwnedObject ("InstallDialog"));
-      try {
-        idlg.InitForInstall (files);
-        if (idlg.Run () == (int) Gtk.ResponseType.Ok)
-          LoadAll ();
-      } finally {
-        idlg.Destroy ();
-      }
+      idlg.Destroy();
     }
   }
 }

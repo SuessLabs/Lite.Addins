@@ -24,6 +24,7 @@ internal static class GtkWidgets
     const string marker = "lite-addins-background";
     if (context.HasClass(marker))
       return;
+
     using var provider = new CssProvider();
     provider.LoadFromData("." + marker + " { background-color: " + color + "; }");
     context.AddProvider(provider, 600);

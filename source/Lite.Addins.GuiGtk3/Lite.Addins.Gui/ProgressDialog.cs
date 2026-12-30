@@ -1,9 +1,11 @@
 // ProgressDialog.cs
 //
 // Author:
-//   Lluis Sanchez Gual <lluis@novell.com>
-//   Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
+//  Damian Suess
+//  Lluis Sanchez Gual <lluis@novell.com>
+//  Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
 //
+// Copyright (c) 2026 Xeno Innovations, LLC (https://xenoinnovations.com)
 // Copyright (c) 2007 Novell, Inc (http://www.novell.com)
 // Copyright (c) 2013 Robert Nordan
 //
@@ -31,93 +33,87 @@ using System;
 using Gtk;
 using UI = Gtk.Builder.ObjectAttribute;
 
-namespace Lite.Addins.GuiGtk3
+namespace Lite.Addins.GuiGtk3;
+
+internal class ProgressDialog : Gtk.Dialog, IProgressStatus
 {
-  internal class ProgressDialog : Gtk.Dialog, IProgressStatus
+  //From UI file
+  [UI] private Label _labelMessage = null;
+
+  [UI] private ProgressBar _progressbar = null;
+  [UI] private TextView _textview = null;
+  [UI] private Button _buttonCancel = null;
+
+  private bool _cancelled;
+  private bool _hadError;
+
+  public ProgressDialog(Builder builder, IntPtr handle) : base(handle)
   {
-    //From UI file
-    [UI] Label _labelMessage = null;
-    [UI] ProgressBar _progressbar = null;
-    [UI] TextView _textview = null;
-    [UI] Button _buttonCancel = null;
+    builder.Autoconnect(this);
+    // Services.PlaceDialog (this, parent);
+    ShowAll();
+  }
 
-    bool _cancelled;
-    bool _hadError;
+  public bool IsCanceled => _cancelled;
 
-    public ProgressDialog (Builder builder, IntPtr handle): base (handle)
+  public int LogLevel => 1;
+
+  public bool HadError => _hadError;
+
+  public void SetMessage(string msg)
+  {
+    Gtk.Application.Invoke(delegate
     {
-      builder.Autoconnect (this);
-//      Services.PlaceDialog (this, parent);
-      ShowAll ();
-    }
+      _labelMessage.Text = msg;
+    });
+  }
 
-    public bool IsCanceled {
-      get {
-        return _cancelled;
-      }
-    }
-
-    public int LogLevel {
-      get {
-        return 1;
-      }
-    }
-
-    public bool HadError {
-      get {
-        return _hadError;
-      }
-    }
-
-    public void SetMessage (string msg)
+  public void SetProgress(double progress)
+  {
+    Gtk.Application.Invoke(delegate
     {
-      Gtk.Application.Invoke (delegate {
-        _labelMessage.Text = msg;
-      });
-    }
+      _progressbar.Fraction = progress;
+    });
+  }
 
-    public void SetProgress (double progress)
+  public void Log(string msg)
+  {
+    Gtk.Application.Invoke(delegate
     {
-      Gtk.Application.Invoke (delegate {
-        _progressbar.Fraction = progress;
-      });
-    }
+      Gtk.TextIter it = _textview.Buffer.EndIter;
+      _textview.Buffer.Insert(ref it, msg + "\n");
+    });
+  }
 
-    public void Log (string msg)
-    {
-      Gtk.Application.Invoke (delegate {
-        Gtk.TextIter it = _textview.Buffer.EndIter;
-        _textview.Buffer.Insert (ref it, msg + "\n");
-      });
-    }
+  public void ReportWarning(string message)
+  {
+    Log("WARNING: " + message);
+  }
 
-    public void ReportWarning (string message)
-    {
-      Log ("WARNING: " + message);
-    }
+  public void ReportError(string message, Exception exception)
+  {
+    Log("Error: " + message);
+    if (exception != null)
+      Log(exception.ToString());
 
-    public void ReportError (string message, Exception exception)
+    Gtk.Application.Invoke(delegate
     {
-      Log ("Error: " + message);
-      if (exception != null)
-        Log (exception.ToString ());
-      Gtk.Application.Invoke (delegate {
-        Services.ShowError (exception, message, null, true);
-      });
-      _hadError = true;
-    }
+      Services.ShowError(exception, message, null, true);
+    });
+    _hadError = true;
+  }
 
-    public void Cancel ()
+  public void Cancel()
+  {
+    Gtk.Application.Invoke(delegate
     {
-      Gtk.Application.Invoke (delegate {
-        _cancelled = true;
-        _buttonCancel.Sensitive = false;
-      });
-    }
+      _cancelled = true;
+      _buttonCancel.Sensitive = false;
+    });
+  }
 
-    protected virtual void OnButtonCancelClicked (object sender, System.EventArgs e)
-    {
-      Cancel ();
-    }
+  protected virtual void OnButtonCancelClicked(object sender, System.EventArgs e)
+  {
+    Cancel();
   }
 }

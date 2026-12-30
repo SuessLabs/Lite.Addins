@@ -2,8 +2,10 @@
 // AddinInstallDialog.cs
 //
 // Author:
-//       Lluis Sanchez Gual <lluis@novell.com>
+//  Damian Suess
+//  Lluis Sanchez Gual <lluis@novell.com>
 //
+// Copyright (c) 2026 Xeno Innovations, LLC (https://xenoinnovations.com)
 // Copyright (c) 2011 Novell, Inc (http://www.novell.com)
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -25,109 +27,92 @@
 // THE SOFTWARE.
 
 using System;
-using System.Text;
 using System.Threading;
-using System.Collections;
 using System.Collections.Specialized;
-using System.Diagnostics;
-using Catalog = Lite.Addins.Gui.GtkCatalog;
 using Gtk;
-using Lite.Addins.Setup;
-using Lite.Addins.Description;
-namespace Lite.Addins.GuiGtk3
+
+namespace Lite.Addins.GuiGtk3;
+
+internal class InstallMonitor : IProgressStatus, IDisposable
 {
-  class InstallMonitor: IProgressStatus, IDisposable
+  private Label _progressLabel;
+  private ProgressBar _progressBar;
+  private StringCollection _errors = new StringCollection();
+  private StringCollection _warnings = new StringCollection();
+  private bool _canceled;
+  private bool _done;
+  private string _mainOperation;
+
+  public InstallMonitor(Label progressLabel, ProgressBar progressBar, string mainOperation)
   {
-    Label _progressLabel;
-    ProgressBar _progressBar;
-    StringCollection _errors = new StringCollection ();
-    StringCollection _warnings = new StringCollection ();
-    bool _canceled;
-    bool _done;
-    string _mainOperation;
+    _progressLabel = progressLabel;
+    _progressBar = progressBar;
+    _mainOperation = mainOperation;
+  }
 
-    public InstallMonitor (Label progressLabel, ProgressBar progressBar, string mainOperation)
+  public InstallMonitor()
+  {
+  }
+
+  public void SetMessage(string msg)
+  {
+    _progressLabel?.Markup = "<b>" + GLib.Markup.EscapeText(_mainOperation) + "</b>\n" + GLib.Markup.EscapeText(msg);
+    RunPendingEvents();
+  }
+
+  public void SetProgress(double progress)
+  {
+    _progressBar?.Fraction = progress;
+    RunPendingEvents();
+  }
+
+  public void Log(string msg)
+  {
+    Console.WriteLine(msg);
+  }
+
+  public void ReportWarning(string message)
+  {
+    _warnings.Add(message);
+  }
+
+  public void ReportError(string message, Exception exception)
+  {
+    _errors.Add(message);
+  }
+
+  public bool IsCanceled => _canceled;
+
+  public StringCollection Errors => _errors;
+
+  public StringCollection Warnings => _warnings;
+
+  public bool Success => _errors.Count == 0;
+
+  public void Cancel()
+  {
+    _canceled = true;
+  }
+
+  public int LogLevel => 1;
+
+  public void Dispose()
+  {
+    _done = true;
+  }
+
+  public void WaitForCompleted()
+  {
+    while (!_done)
     {
-      this._progressLabel = progressLabel;
-      this._progressBar = progressBar;
-      this._mainOperation = mainOperation;
+      RunPendingEvents();
+      Thread.Sleep(50);
     }
+  }
 
-    public InstallMonitor ()
-    {
-    }
-
-    public void SetMessage (string msg)
-    {
-      if (_progressLabel != null)
-        _progressLabel.Markup = "<b>" + GLib.Markup.EscapeText (_mainOperation) + "</b>\n" + GLib.Markup.EscapeText (msg);
-      RunPendingEvents ();
-    }
-
-    public void SetProgress (double progress)
-    {
-      if (_progressBar != null)
-        _progressBar.Fraction = progress;
-      RunPendingEvents ();
-    }
-
-    public void Log (string msg)
-    {
-      Console.WriteLine (msg);
-    }
-
-    public void ReportWarning (string message)
-    {
-      _warnings.Add (message);
-    }
-
-    public void ReportError (string message, Exception exception)
-    {
-      _errors.Add (message);
-    }
-
-    public bool IsCanceled {
-      get { return _canceled; }
-    }
-
-    public StringCollection Errors {
-      get { return _errors; }
-    }
-
-    public StringCollection Warnings {
-      get { return _warnings; }
-    }
-
-    public void Cancel ()
-    {
-      _canceled = true;
-    }
-
-    public int LogLevel {
-      get { return 1; }
-    }
-
-    public void Dispose ()
-    {
-      _done = true;
-    }
-
-    public void WaitForCompleted ()
-    {
-      while (!_done) {
-        RunPendingEvents ();
-        Thread.Sleep (50);
-      }
-    }
-
-    public bool Success {
-      get { return _errors.Count == 0; }
-    }
-
-    void RunPendingEvents ()
-    {
-      while (Gtk.Application.EventsPending ())
-        Gtk.Application.RunIteration ();
-    }
+  private void RunPendingEvents()
+  {
+    while (Gtk.Application.EventsPending())
+      Gtk.Application.RunIteration();
   }
 }

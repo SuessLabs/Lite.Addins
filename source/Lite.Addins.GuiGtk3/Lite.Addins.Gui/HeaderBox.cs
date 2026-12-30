@@ -2,9 +2,11 @@
 // HeaderBox.cs
 //
 // Author:
-//       Lluis Sanchez Gual <lluis@novell.com>
-//       Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
+//  Damian Suess
+//  Lluis Sanchez Gual <lluis@novell.com>
+//  Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
 //
+// Copyright (c) 2026 Xeno Innovations, LLC (https://xenoinnovations.com)
 // Copyright (c) 2011 Novell, Inc (http://www.novell.com)
 // Copyright (c) 2013 Robert Nordan
 //
@@ -28,134 +30,140 @@
 using System;
 using Gtk;
 
-namespace Lite.Addins.GuiGtk3
+namespace Lite.Addins.GuiGtk3;
+
+internal class HeaderBox : Bin
 {
-  class HeaderBox: Bin
+  private Gtk.Widget _child;
+  private int _topMargin;
+  private int _bottomMargin;
+  private int _leftMargin;
+  private int _rightMargin;
+
+  private int _topPadding;
+  private int _bottomPadding;
+  private int _leftPadding;
+  private int _rightPadding;
+
+  private bool _useCustomColor;
+  private Gdk.Color _customColor;
+
+  public HeaderBox()
   {
-    Gtk.Widget _child;
-    int _topMargin;
-    int _bottomMargin;
-    int _leftMargin;
-    int _rightMargin;
+  }
 
-    int _topPadding;
-    int _bottomPadding;
-    int _leftPadding;
-    int _rightPadding;
+  public HeaderBox(int topMargin, int bottomMargin, int leftMargin, int rightMargin)
+  {
+    SetMargins(topMargin, bottomMargin, leftMargin, rightMargin);
+  }
 
-    bool _useCustomColor;
-    Gdk.Color _customColor;
+  public void Replace(Gtk.Bin parent)
+  {
+    Gtk.Widget c = parent.Child;
+    parent.Remove(c);
+    Add(c);
+    parent.Add(this);
+  }
 
-    public HeaderBox ()
+  public void SetMargins(int topMargin, int bottomMargin, int leftMargin, int rightMargin)
+  {
+    _topMargin = topMargin;
+    _bottomMargin = bottomMargin;
+    _leftMargin = leftMargin;
+    _rightMargin = rightMargin;
+  }
+
+  public void SetPadding(int topPadding, int bottomPadding, int leftPadding, int rightPadding)
+  {
+    _topPadding = topPadding;
+    _bottomPadding = bottomPadding;
+    _leftPadding = leftPadding;
+    _rightPadding = rightPadding;
+  }
+
+  public bool GradientBackround { get; set; }
+
+  public Gdk.Color BackgroundColor
+  {
+    get { return _customColor; }
+    set { _customColor = value; _useCustomColor = true; }
+  }
+
+  public void ResetBackgroundColor()
+  {
+    _useCustomColor = false;
+  }
+
+  protected override void OnAdded(Widget widget)
+  {
+    base.OnAdded(widget);
+    _child = widget;
+  }
+
+  protected override void OnGetPreferredWidth(out int minimum, out int natural)
+  {
+    base.OnGetPreferredWidth(out minimum, out natural);
+    int extraWidth = _leftMargin + _rightMargin + _leftPadding + _rightPadding;
+    minimum += extraWidth;
+    natural += extraWidth;
+  }
+
+  protected override void OnGetPreferredHeight(out int minimum, out int natural)
+  {
+    base.OnGetPreferredHeight(out minimum, out natural);
+    int extraHeight = _topMargin + _bottomMargin + _topPadding + _bottomPadding;
+    minimum += extraHeight;
+    natural += extraHeight;
+  }
+
+  protected override void OnSizeAllocated(Gdk.Rectangle allocation)
+  {
+    base.OnSizeAllocated(allocation);
+    if (allocation.Width > _leftMargin + _rightMargin + _leftPadding + _rightPadding)
     {
+      allocation.X += _leftMargin + _leftPadding;
+      allocation.Width -= _leftMargin + _rightMargin + _leftPadding + _rightPadding;
     }
 
-    public HeaderBox (int topMargin, int bottomMargin, int leftMargin, int rightMargin)
+    if (allocation.Height > _topMargin + _bottomMargin + _topPadding + _bottomPadding)
     {
-      SetMargins (topMargin, bottomMargin, leftMargin, rightMargin);
+      allocation.Y += _topMargin + _topPadding;
+      allocation.Height -= _topMargin + _bottomMargin + _topPadding + _bottomPadding;
     }
 
-    public void Replace (Gtk.Bin parent)
+    if (_child != null)
+      _child.SizeAllocate(allocation);
+  }
+
+  protected override bool OnDrawn(Cairo.Context context)
+  {
+    int width = Allocation.Width;
+    int height = Allocation.Height;
+    if (GradientBackround && width > 0 && height > 0)
     {
-      Gtk.Widget c = parent.Child;
-      parent.Remove (c);
-      Add (c);
-      parent.Add (this);
-    }
+      HslColor color = _customColor;
+      if (!_useCustomColor)
+        color = GtkWidgets.ThemeColor(Parent ?? this, "theme_bg_color");
 
-    public void SetMargins (int topMargin, int bottomMargin, int leftMargin, int rightMargin)
-    {
-      this._topMargin = topMargin;
-      this._bottomMargin = bottomMargin;
-      this._leftMargin = leftMargin;
-      this._rightMargin = rightMargin;
-    }
-
-    public void SetPadding (int topPadding, int bottomPadding, int leftPadding, int rightPadding)
-    {
-      this._topPadding = topPadding;
-      this._bottomPadding = bottomPadding;
-      this._leftPadding = leftPadding;
-      this._rightPadding = rightPadding;
-    }
-
-    public bool GradientBackround { get; set; }
-
-    public Gdk.Color BackgroundColor {
-      get { return _customColor; }
-      set { _customColor = value; _useCustomColor = true; }
-    }
-
-    public void ResetBackgroundColor ()
-    {
-      _useCustomColor = false;
-    }
-
-    protected override void OnAdded (Widget widget)
-    {
-      base.OnAdded (widget);
-      _child = widget;
-    }
-
-    protected override void OnGetPreferredWidth (out int minimum, out int natural)
-    {
-      base.OnGetPreferredWidth (out minimum, out natural);
-      int extraWidth = _leftMargin + _rightMargin + _leftPadding + _rightPadding;
-      minimum += extraWidth;
-      natural += extraWidth;
-    }
-
-    protected override void OnGetPreferredHeight (out int minimum, out int natural)
-    {
-      base.OnGetPreferredHeight (out minimum, out natural);
-      int extraHeight = _topMargin + _bottomMargin + _topPadding + _bottomPadding;
-      minimum += extraHeight;
-      natural += extraHeight;
-    }
-
-    protected override void OnSizeAllocated (Gdk.Rectangle allocation)
-    {
-      base.OnSizeAllocated (allocation);
-      if (allocation.Width > _leftMargin + _rightMargin + _leftPadding + _rightPadding) {
-        allocation.X += _leftMargin + _leftPadding;
-        allocation.Width -= _leftMargin + _rightMargin + _leftPadding + _rightPadding;
+      using (var gradient = new Cairo.LinearGradient(0, 0, 0, height))
+      {
+        gradient.AddColorStop(0, (Cairo.Color)color);
+        color.L = System.Math.Max(0, color.L - 0.1);
+        gradient.AddColorStop(1, (Cairo.Color)color);
+        context.SetSource(gradient);
+        context.Rectangle(0, 0, width, height);
+        context.Fill();
       }
-      if (allocation.Height > _topMargin + _bottomMargin + _topPadding + _bottomPadding) {
-        allocation.Y += _topMargin + _topPadding;
-        allocation.Height -= _topMargin + _bottomMargin + _topPadding + _bottomPadding;
-      }
-      if (_child != null)
-        _child.SizeAllocate (allocation);
     }
 
-    protected override bool OnDrawn (Cairo.Context context)
-    {
-      int width = Allocation.Width;
-      int height = Allocation.Height;
-      if (GradientBackround && width > 0 && height > 0) {
-        HslColor color = _customColor;
-        if (!_useCustomColor)
-          color = GtkWidgets.ThemeColor (Parent ?? this, "theme_bg_color");
-
-        using (var gradient = new Cairo.LinearGradient (0, 0, 0, height)) {
-          gradient.AddColorStop (0, (Cairo.Color)color);
-          color.L = System.Math.Max (0, color.L - 0.1);
-          gradient.AddColorStop (1, (Cairo.Color)color);
-          context.SetSource (gradient);
-          context.Rectangle (0, 0, width, height);
-          context.Fill ();
-        }
-      }
-
-      bool handled = base.OnDrawn (context);
-      var border = GtkWidgets.ThemeColor (Parent ?? this, "borders");
-      context.SetSourceRGBA (border.Red, border.Green, border.Blue, border.Alpha);
-      context.Rectangle (0, 0, width, _topMargin);
-      context.Rectangle (0, height - _bottomMargin, width, _bottomMargin);
-      context.Rectangle (0, 0, _leftMargin, height);
-      context.Rectangle (width - _rightMargin, 0, _rightMargin, height);
-      context.Fill ();
-      return handled;
-    }
+    bool handled = base.OnDrawn(context);
+    var border = GtkWidgets.ThemeColor(Parent ?? this, "borders");
+    context.SetSourceRGBA(border.Red, border.Green, border.Blue, border.Alpha);
+    context.Rectangle(0, 0, width, _topMargin);
+    context.Rectangle(0, height - _bottomMargin, width, _bottomMargin);
+    context.Rectangle(0, 0, _leftMargin, height);
+    context.Rectangle(width - _rightMargin, 0, _rightMargin, height);
+    context.Fill();
+    return handled;
   }
 }

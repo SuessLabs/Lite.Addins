@@ -2,9 +2,11 @@
 // ErrorDialog.cs
 //
 // Author:
-//   Lluis Sanchez Gual
-//   Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
+//  Damian Suess
+//  Lluis Sanchez Gual
+//  Robert Nordan <rpvn@robpvn.net> (Ported to GTK#3)
 //
+// Copyright (c) 2026 Xeno Innovations, LLC (https://xenoinnovations.com)
 // Copyright (c) 2007 Novell, Inc (http://www.novell.com)
 // Copyright (c) 2013 Robert Nordan
 //
@@ -32,77 +34,82 @@ using System;
 using Gtk;
 using UI = Gtk.Builder.ObjectAttribute;
 
-namespace Lite.Addins.GuiGtk3
+namespace Lite.Addins.GuiGtk3;
+
+internal class ErrorDialog : Dialog
 {
-  class ErrorDialog : Dialog
+  //From UI File
+  [UI] private Button _okButton = null;
+
+  [UI] private Expander _expander = null;
+  [UI] private Label _descriptionLabel = null;
+  [UI] private TextView _detailsTextView = null;
+
+  private TextTag _tagNoWrap;
+  private TextTag _tagWrap;
+
+  public ErrorDialog(Builder builder, IntPtr handle) : base(handle)
   {
-    //From UI File
-    [UI] Button _okButton = null;
-    [UI] Expander _expander = null;
-    [UI] Label _descriptionLabel = null;
-    [UI] TextView _detailsTextView = null;
+    builder.Autoconnect(this);
+    //      TransientFor = parent;
+    _okButton.Clicked += new EventHandler(OnClose);
+    _expander.Activated += new EventHandler(OnExpanded);
+    GtkWidgets.Background(_descriptionLabel, "red");
 
-    TextTag _tagNoWrap;
-    TextTag _tagWrap;
+    _tagNoWrap = new TextTag("nowrap");
+    _tagNoWrap.WrapMode = WrapMode.None;
+    _detailsTextView.Buffer.TagTable.Add(_tagNoWrap);
 
-    public ErrorDialog (Builder builder, IntPtr handle): base (handle)
+    _tagWrap = new TextTag("wrap");
+    _tagWrap.WrapMode = WrapMode.Word;
+    _detailsTextView.Buffer.TagTable.Add(_tagWrap);
+
+    _expander.Visible = false;
+
+    ShowAll();
+  }
+
+  public string Message
+  {
+    get { return _descriptionLabel.Text; }
+    set
     {
-      builder.Autoconnect (this);
-//      TransientFor = parent;
-      _okButton.Clicked += new EventHandler (OnClose);
-      _expander.Activated += new EventHandler (OnExpanded);
-      GtkWidgets.Background (_descriptionLabel, "red");
+      string message = value;
+      while (message.EndsWith("\r") || message.EndsWith("\n"))
+        message = message.Substring(0, message.Length - 1);
 
-      _tagNoWrap = new TextTag ("nowrap");
-      _tagNoWrap.WrapMode = WrapMode.None;
-      _detailsTextView.Buffer.TagTable.Add (_tagNoWrap);
-
-      _tagWrap = new TextTag ("wrap");
-      _tagWrap.WrapMode = WrapMode.Word;
-      _detailsTextView.Buffer.TagTable.Add (_tagWrap);
-
-      _expander.Visible = false;
-
-      ShowAll ();
+      if (!message.EndsWith(".")) message += ".";
+      _descriptionLabel.Text = message;
     }
+  }
 
-    public string Message {
-      get { return _descriptionLabel.Text; }
-      set {
-        string message = value;
-        while (message.EndsWith ("\r") || message.EndsWith ("\n"))
-          message = message.Substring (0, message.Length - 1);
-        if (!message.EndsWith (".")) message += ".";
-        _descriptionLabel.Text = message;
-      }
-    }
+  public void AddDetails(string text, bool wrapped)
+  {
+    TextIter it = _detailsTextView.Buffer.EndIter;
 
-    public void AddDetails (string text, bool wrapped)
-    {
-      TextIter it = _detailsTextView.Buffer.EndIter;
-      if (wrapped)
-        _detailsTextView.Buffer.InsertWithTags (ref it, text, _tagWrap);
-      else
-        _detailsTextView.Buffer.InsertWithTags (ref it, text, _tagNoWrap);
-      _expander.Visible = true;
-    }
+    if (wrapped)
+      _detailsTextView.Buffer.InsertWithTags(ref it, text, _tagWrap);
+    else
+      _detailsTextView.Buffer.InsertWithTags(ref it, text, _tagNoWrap);
 
-    void OnClose (object sender, EventArgs args)
-    {
-      Destroy ();
-    }
+    _expander.Visible = true;
+  }
 
-    void OnExpanded (object sender, EventArgs args)
-    {
-      GLib.Timeout.Add (100, new GLib.TimeoutHandler (UpdateSize));
-    }
+  private void OnClose(object sender, EventArgs args)
+  {
+    Destroy();
+  }
 
-    bool UpdateSize ()
-    {
-      int w, h;
-      GetSize (out w, out h);
-      Resize (w, 1);
-      return false;
-    }
+  private void OnExpanded(object sender, EventArgs args)
+  {
+    GLib.Timeout.Add(100, new GLib.TimeoutHandler(UpdateSize));
+  }
+
+  private bool UpdateSize()
+  {
+    int w, h;
+    GetSize(out w, out h);
+    Resize(w, 1);
+    return false;
   }
 }
