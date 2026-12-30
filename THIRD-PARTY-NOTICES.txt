@@ -1,5 +1,8 @@
 Lite.Addins third-party notices
 
+The license files referenced under licenses/ are in docs/licenses/ in the
+source tree and licenses/ in the NuGet packages.
+
 Original Framework Attribution
 ------------------------------
 
