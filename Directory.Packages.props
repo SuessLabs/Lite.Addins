@@ -1,8 +1,6 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <!-- Major.Minor.Build.Rebuild -->
-    <LiteAddinsPackageVersion>1.5.1.13</LiteAddinsPackageVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="GtkSharp" Version="3.24.24.95" />

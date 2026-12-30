@@ -39,7 +39,7 @@
     <Project Path="tests/MultiAssemblyAddin/OptionalModule/OptionalModule.csproj" />
     <Project Path="tests/MultiAssemblyAddin/SecondAssembly/SecondAssembly.csproj" />
   </Folder>
-  <Project Path="docs/docs.mdproj" Type="9344bdbb-3e7f-41fc-a0dd-8665d75ee146">
+  <Project Path="docs/Lite.Addins.Docs/docs.mdproj" Type="9344bdbb-3e7f-41fc-a0dd-8665d75ee146">
     <BuildType Project="?" />
     <Platform Project="?" />
     <Build Project="false" />
