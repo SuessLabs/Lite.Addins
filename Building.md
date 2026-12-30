@@ -23,12 +23,14 @@ The Windows Forms sample targets `net10.0-windows` and runs on Windows.
 
 GitHub Actions builds, tests, and publishes all packable projects to NuGet.org
 when a pull request is merged into `develop`.
-The `develop` branch rules must allow the workflow's `GITHUB_TOKEN` to push the
-version commit to `Directory.Packages.props`.
 
-Every merge increments `Revision` in `Major.Minor.Build.Revision`. Add one of
-the release labels to the pull request before merging to publish a stable version.
-From `1.5.1.13`, the next package version would be:
+`Directory.Build.props` defines the base package version for local builds and
+publishing. The publishing workflow adds its GitHub Actions run number to the
+base revision during the build. For example, run 1 with base `1.5.1.13` uses
+revision 14. Skipped runs can leave gaps, and reruns keep the same run number.
+The workflow reads the merged commit and uses the calculated version for all
+packages. Add a release label to the pull request before merging to publish a
+stable version.
 
 | Pull request label | Package version | Version change |
 | --- | --- | --- |
@@ -38,6 +40,7 @@ From `1.5.1.13`, the next package version would be:
 | `release:major`    | `2.0.0.14`     | Increment major and reset minor and build |
 
 When multiple release labels are present, `release:major` takes precedence over
-`release:minor`, which takes precedence over `release:revision`. The committed
-version has four numeric components. The workflow adds `-pre` when packing a
-prerelease. Rerun a failed workflow to retry publishing the same version.
+`release:minor`, which takes precedence over `release:revision`. These labels
+apply to that publish run. To start a new version series for future merges,
+update the base version in `Directory.Build.props` in a pull request. To retry
+publishing with the version already calculated, rerun the failed publish job.

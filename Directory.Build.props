@@ -1,6 +1,8 @@
 <Project>
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
+    <!-- Major.Minor.Build.Revision -->
+    <LiteAddinsPackageVersion>1.5.1.13</LiteAddinsPackageVersion>
     <!-- Distributable projects opt in by importing Package.props. -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>

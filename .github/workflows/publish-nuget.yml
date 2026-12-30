@@ -11,24 +11,21 @@ jobs:
     if: ${{ !github.event.deleted && !github.event.forced && !github.event.created }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pull-requests: read
-    concurrency:
-      group: develop-nuget-version
-      queue: max
     outputs:
       package-version: ${{ steps.version.outputs.package-version }}
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Record version for the merged pull request
+      - name: Calculate version for the merged pull request
         id: version
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./scripts/Set-MergedPackageVersion.ps1
+        run: ./scripts/Get-MergedPackageVersion.ps1
 
   publish:
     needs: version
