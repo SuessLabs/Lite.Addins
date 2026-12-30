@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/Get-MergedPackageVersion.ps1
 
-  publish:
+  build:
     needs: version
     if: needs.version.outputs.package-version != ''
     runs-on: windows-latest
@@ -50,19 +50,57 @@ jobs:
           SkipGtkInstall: 'True'
         run: ./build.ps1 -PackageVersion $env:PACKAGE_VERSION
 
+      - name: Upload built packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-packages
+          path: publish/*.${{ needs.version.outputs.package-version }}.nupkg
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: Check Trusted Publishing configuration
+        shell: pwsh
+        env:
+          NUGET_USER: ${{ vars.NUGET_USER }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_USER)) {
+            throw 'Set the NUGET_USER Actions variable to your NuGet.org username, not your email address.'
+          }
+
+      - name: Download built packages
+        uses: actions/download-artifact@v8
+        with:
+          name: nuget-packages
+          path: publish
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Authenticate to NuGet.org
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: Publish to NuGet.org
         shell: pwsh
         env:
-          NUGET_AUTH_TOKEN: ${{ secrets.NUGET_AUTH_TOKEN }}
-          PACKAGE_VERSION: ${{ needs.version.outputs.package-version }}
+          NUGET_AUTH_TOKEN: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          if (!$env:NUGET_AUTH_TOKEN) {
-            throw 'Configure the NUGET_AUTH_TOKEN Actions secret before publishing.'
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_AUTH_TOKEN)) {
+            throw 'Trusted Publishing did not return an API key. Check the NuGet.org policy for publish-nuget.yml.'
           }
 
-          $packages = Get-ChildItem -LiteralPath publish -Filter "*.$env:PACKAGE_VERSION.nupkg" -File
+          $packages = Get-ChildItem -LiteralPath publish -Filter '*.nupkg' -File
           if (!$packages) {
             throw 'No NuGet packages were produced.'
           }
