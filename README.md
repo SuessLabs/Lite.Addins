@@ -1,21 +1,21 @@
+# Lite.Addins
+
+[Lite.Addins](https://github.com/SuessLabs/Lite.Addins) is a lightweight framework for creating extensible .NET applications and libraries through a flexible add-in architecture. _AKA: Plugins, Extensions, etc._
+
 ![Lite.Addins NuGet package icon](docs/Lite.Addins-logo.png)
 
-[Lite.Addins](https://github.com/SuessLabs/Lite.Addins) is a lightweight
-framework for creating extensible .NET applications and libraries through
-a flexible add-in architecture.
-
-Redesigned for modern .NET, **Lite.Addins** supports a wide range of applications,
+Redesigned for modern cross-platform .NET, **Lite.Addins** supports a wide range of applications,
 from simple extension requirements to complex add-in architectures. It is
 integrated with the [Zero IDE](https://github.com/SuessLabs/Zero.Ide)
 for the _Zero programming language_.
 
 The main features of [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) are:
 
-* Supports descriptions of add-ins using custom attributes (for simple and common extensions) or using an xml manifest (for more complex extensibility needs).
 * Support for add-in hierarchies, where add-ins may depend on other add-ins.
 * Lazy loading of add-ins.
-* Provides an API for accessing to add-in descriptions, which will allow building development and documentation tools for handling add-ins.
 * Dynamic activation / deactivation of add-ins at run time.
+* Provides an API for accessing to add-in descriptions, which will allow building development and documentation tools for handling add-ins.
+* Supports descriptions of add-ins using custom attributes (_for simple and common extensions_) or using an xml manifest (for more complex extensibility needs).
 * Allows sharing add-in registries between applications, and defining arbitrary add-in locations.
 * Allows implementing extensible libraries.
 * Supports add-in localization.

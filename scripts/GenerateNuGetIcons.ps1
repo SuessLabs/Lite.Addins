@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-# Regenerate the Modules package icon on Windows with PowerShell 7.
+# Regenerate the Lite.Addins package icon on Windows with PowerShell 7.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing.Common
-$directory = Join-Path (Split-Path -Parent $PSScriptRoot) 'assets/nuget'
+$directory = Join-Path (Split-Path -Parent $PSScriptRoot) 'docs'
 [IO.Directory]::CreateDirectory($directory) | Out-Null
 
 function Draw-Tile($brush, $x, $y, $width, $height, $radius) {
@@ -37,7 +37,7 @@ try {
   Draw-Tile $mint 67 35 40 12 4
   Draw-Tile $mint 81 21 12 40 4
 
-  $image.Save((Join-Path $directory 'modules.png'), [Drawing.Imaging.ImageFormat]::Png)
+  $image.Save((Join-Path $directory 'Lite.Addins-logo.png'), [Drawing.Imaging.ImageFormat]::Png)
 }
 finally {
   $background.Dispose()
