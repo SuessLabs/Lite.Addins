@@ -41,7 +41,6 @@ namespace Lite.Addins.GuiGtk3
     [UI] Entry _pathEntry;
     [UI] Entry _urlText;
     [UI] RadioButton _btnOnlineRep;
-    [UI] RadioButton _btnLocalRep;
     [UI] Button _buttonBrowse;
     [UI] Button _btnOk;
 

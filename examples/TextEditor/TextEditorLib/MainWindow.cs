@@ -67,7 +67,7 @@ public partial class MainWindow: Gtk.Window
       if (tn is TemplateCategoryNode) {
         TemplateCategoryNode cat = (TemplateCategoryNode) tn;
         item = new Gtk.MenuItem (cat.Name);
-        item.Submenu = BuildTemplateItems (cat.ChildNodes);
+        item.Submenu = BuildTemplateItems (cat.GetChildNodes());
       }
       else {
         FileTemplateNode t = (FileTemplateNode) tn;

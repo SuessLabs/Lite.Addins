@@ -35,7 +35,6 @@ using Catalog = Lite.Addins.Gui.GtkCatalog;
 using System.Threading;
 
 using Lite.Addins.Setup;
-using Gtk;
 using UI = Gtk.Builder.ObjectAttribute;
 
 

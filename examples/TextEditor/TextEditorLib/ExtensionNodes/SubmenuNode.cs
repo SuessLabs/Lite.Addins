@@ -17,7 +17,7 @@ namespace TextEditor
     {
       Gtk.MenuItem it = new Gtk.MenuItem (_label);
       Gtk.Menu submenu = new Gtk.Menu ();
-      foreach (MenuNode node in ChildNodes)
+      foreach (MenuNode node in GetChildNodes())
         submenu.Insert (node.GetMenuItem (), -1);
       it.Submenu = submenu;
       return it;

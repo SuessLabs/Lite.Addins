@@ -22,7 +22,7 @@ namespace TextEditorSWF.ExtensionModel
     public ToolStripItem CreateMenuItem ()
     {
       ToolStripMenuItem menu = new ToolStripMenuItem (Label);
-      foreach (IUserInterfaceItem item in ChildNodes)
+      foreach (IUserInterfaceItem item in GetChildNodes())
         menu.DropDownItems.Add (item.CreateMenuItem ());
       return menu;
     }
@@ -30,7 +30,7 @@ namespace TextEditorSWF.ExtensionModel
     public ToolStripItem CreateButton ()
     {
       ToolStripDropDownButton menu = new ToolStripDropDownButton (Label);
-      foreach (IUserInterfaceItem item in ChildNodes)
+      foreach (IUserInterfaceItem item in GetChildNodes())
         menu.DropDownItems.Add (item.CreateMenuItem ());
       return menu;
     }

@@ -33,7 +33,7 @@ namespace UnitTests
       Assert.IsNotNull (writer, "t1");
       Assert.IsTrue (writer is TypeExtensionNode, "t2");
 
-      Assert.AreEqual (0, writer.ChildNodes.Count, "t3");
+      Assert.AreEqual (0, writer.GetChildNodes().Count, "t3");
       Assert.IsNotNull (writer.Addin, "t3");
       Assert.AreEqual ("SimpleApp.HelloWorldExtension", writer.Addin.Id, "t4");
       Assert.IsTrue (writer.HasId, "t5");
@@ -56,17 +56,17 @@ namespace UnitTests
       Assert.IsNotNull (writer, "t1");
       Assert.IsTrue (writer is TypeExtensionNode, "t2");
 
-      Assert.AreEqual (3, writer.ChildNodes.Count, "t3");
+      Assert.AreEqual (3, writer.GetChildNodes().Count, "t3");
 
-      TypeExtensionNode ch = writer.ChildNodes[0] as TypeExtensionNode;
+      TypeExtensionNode ch = writer.GetChildNodes()[0] as TypeExtensionNode;
       Assert.IsNotNull (ch, "t4 child 0");
       Assert.AreEqual ("root", ch.CreateInstance (), "t4 child val 0");
 
-      ch = writer.ChildNodes[1] as TypeExtensionNode;
+      ch = writer.GetChildNodes()[1] as TypeExtensionNode;
       Assert.IsNotNull (ch, "t4 child 1");
       Assert.AreEqual ("some/path1", ch.CreateInstance (), "t4 child val 1");
 
-      ch = writer.ChildNodes[2] as TypeExtensionNode;
+      ch = writer.GetChildNodes()[2] as TypeExtensionNode;
       Assert.IsNotNull (ch, "t4 child 2");
       Assert.AreEqual ("some/path2", ch.CreateInstance (), "t4 child val 2");
     }
@@ -86,7 +86,7 @@ namespace UnitTests
     {
       ExtensionNode node = AddinManager.GetExtensionNode ("/SimpleApp/Writers");
       Assert.IsNotNull (node, "root node is null");
-      Assert.AreEqual (4, node.ChildNodes.Count, "Node count");
+      Assert.AreEqual (4, node.GetChildNodes().Count, "Node count");
     }
 
     [Test()]
@@ -126,10 +126,10 @@ namespace UnitTests
       ExtensionNode n1 = nodes [0];
       ExtensionNode n2 = nodes [1];
       Assert.AreEqual ("node1", n1.Id, "t1");
-      Assert.AreEqual (3, n1.ChildNodes.Count, "n1 node count");
-      Assert.AreEqual ("child1", n1.ChildNodes[0].Id, "t1.1");
-      Assert.AreEqual ("child1.1", n1.ChildNodes[1].Id, "t1.2");
-      Assert.AreEqual ("child2", n1.ChildNodes[2].Id, "t1.3");
+      Assert.AreEqual (3, n1.GetChildNodes().Count, "n1 node count");
+      Assert.AreEqual ("child1", n1.GetChildNodes()[0].Id, "t1.1");
+      Assert.AreEqual ("child1.1", n1.GetChildNodes()[1].Id, "t1.2");
+      Assert.AreEqual ("child2", n1.GetChildNodes()[2].Id, "t1.3");
 
       Assert.AreEqual ("node2", n2.Id, "t2");
     }
