@@ -51,7 +51,7 @@ namespace Lite.Addins.GuiGtk3
 //      TransientFor = parent;
       _okButton.Clicked += new EventHandler (OnClose);
       _expander.Activated += new EventHandler (OnExpanded);
-      _descriptionLabel.ModifyBg (StateType.Normal, new Gdk.Color (255,0,0));
+      GtkWidgets.Background (_descriptionLabel, "red");
 
       _tagNoWrap = new TextTag ("nowrap");
       _tagNoWrap.WrapMode = WrapMode.None;

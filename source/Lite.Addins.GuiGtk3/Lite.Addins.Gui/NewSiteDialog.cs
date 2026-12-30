@@ -109,8 +109,8 @@ namespace Lite.Addins.GuiGtk3
     {
       FileChooserDialog dlg = new FileChooserDialog ("Select Folder", this, FileChooserAction.SelectFolder);
       try {
-        dlg.AddButton (Gtk.Stock.Cancel, Gtk.ResponseType.Cancel);
-        dlg.AddButton (Gtk.Stock.Open, Gtk.ResponseType.Ok);
+        dlg.AddButton (Lite.Addins.Gui.GtkCatalog.GetString ("_Cancel"), Gtk.ResponseType.Cancel);
+        dlg.AddButton (Lite.Addins.Gui.GtkCatalog.GetString ("_Open"), Gtk.ResponseType.Ok);
 
         dlg.SetFilename (Environment.GetFolderPath (Environment.SpecialFolder.UserProfile));
         if (dlg.Run () == (int) ResponseType.Ok) {

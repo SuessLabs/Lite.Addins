@@ -166,12 +166,12 @@ namespace Lite.Addins.Gui
     void ShowMessage (string txt)
     {
       labelInfo.Markup = txt.TrimEnd ('\n','\t',' ');
-      if (labelInfo.SizeRequest ().Height > MaxHeight) {
+      if (GtkWidgets.PreferredSize (labelInfo).Height > MaxHeight) {
         scrolledwindow1.VscrollbarPolicy = Gtk.PolicyType.Automatic;
         scrolledwindow1.HeightRequest = MaxHeight;
       }
       else {
-        scrolledwindow1.HeightRequest = labelInfo.SizeRequest ().Height;
+        scrolledwindow1.HeightRequest = GtkWidgets.PreferredSize (labelInfo).Height;
       }
     }
 
@@ -222,8 +222,9 @@ namespace Lite.Addins.Gui
       _installing = false;
 
       buttonCancel.Visible = false;
-      buttonOk.Label = Gtk.Stock.Close;
-      buttonOk.UseStock = true;
+      buttonOk.Label = Catalog.GetString ("_Close");
+      buttonOk.UseUnderline = true;
+      buttonOk.Image = Gtk.Image.NewFromIconName ("window-close", Gtk.IconSize.Button);
 
       if (_installMonitor.Success && _installMonitor.Warnings.Count == 0) {
         Respond (Gtk.ResponseType.Ok);
@@ -235,8 +236,9 @@ namespace Lite.Addins.Gui
         _response = Gtk.ResponseType.Ok;
         buttonOk.Sensitive = true;
       } else {
-        buttonCancel.Label = Gtk.Stock.Close;
-        buttonCancel.UseStock = true;
+        buttonCancel.Label = Catalog.GetString ("_Close");
+        buttonCancel.UseUnderline = true;
+        buttonCancel.Image = Gtk.Image.NewFromIconName ("window-close", Gtk.IconSize.Button);
         txt = "<span foreground=\"red\"><b>" + errmessage + "</b></span>\n\n";
         foreach (string s in _installMonitor.Errors)
           txt += GLib.Markup.EscapeText (s) + "\n";

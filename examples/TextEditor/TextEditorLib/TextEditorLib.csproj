@@ -20,6 +20,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\..\source\Lite.Addins.Gui\GtkCatalog.cs" />
+    <Compile Include="..\..\..\source\Lite.Addins.Gui\GtkWidgets.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="ICommand.cs" />
     <Compile Include="gtk-gui\generated.cs" />

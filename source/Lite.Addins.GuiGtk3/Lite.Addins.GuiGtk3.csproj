@@ -29,6 +29,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Lite.Addins.Gui\GtkCatalog.cs" />
+    <Compile Include="..\Lite.Addins.Gui\GtkWidgets.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Lite.Addins.Gui\AddinInfoView.cs" />
     <Compile Include="Lite.Addins.Gui\AddinInstaller.cs" />

@@ -186,12 +186,12 @@ namespace Lite.Addins.GuiGtk3
     void ShowMessage (string txt)
     {
       _labelInfo.Markup = txt.TrimEnd ('\n','\t',' ');
-      if (_labelInfo.SizeRequest ().Height > MaxHeight) {
+      if (GtkWidgets.PreferredSize (_labelInfo).Height > MaxHeight) {
         _scrolledwindow1.VscrollbarPolicy = Gtk.PolicyType.Automatic;
         _scrolledwindow1.HeightRequest = MaxHeight;
       }
       else {
-        _scrolledwindow1.HeightRequest = _labelInfo.SizeRequest ().Height;
+        _scrolledwindow1.HeightRequest = GtkWidgets.PreferredSize (_labelInfo).Height;
       }
     }
 
@@ -242,8 +242,9 @@ namespace Lite.Addins.GuiGtk3
       _installing = false;
 
       _buttonCancel.Visible = false;
-      _buttonOk.Label = Gtk.Stock.Close;
-      _buttonOk.UseStock = true;
+      _buttonOk.Label = Catalog.GetString ("_Close");
+      _buttonOk.UseUnderline = true;
+      _buttonOk.Image = Gtk.Image.NewFromIconName ("window-close", Gtk.IconSize.Button);
 
       if (_installMonitor.Success && _installMonitor.Warnings.Count == 0) {
         Respond (Gtk.ResponseType.Ok);
@@ -255,8 +256,9 @@ namespace Lite.Addins.GuiGtk3
         _response = Gtk.ResponseType.Ok;
         _buttonOk.Sensitive = true;
       } else {
-        _buttonCancel.Label = Gtk.Stock.Close;
-        _buttonCancel.UseStock = true;
+        _buttonCancel.Label = Catalog.GetString ("_Close");
+        _buttonCancel.UseUnderline = true;
+        _buttonCancel.Image = Gtk.Image.NewFromIconName ("window-close", Gtk.IconSize.Button);
         txt = "<span foreground=\"red\"><b>" + errmessage + "</b></span>\n\n";
         foreach (string s in _installMonitor.Errors)
           txt += GLib.Markup.EscapeText (s) + "\n";

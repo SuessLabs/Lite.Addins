@@ -33,7 +33,7 @@ namespace Lite.Addins.GuiGtk3
 {
     class HoverImageButton : EventBox
     {
-        private static Gdk.Cursor _handCursor = new Gdk.Cursor(Gdk.CursorType.Hand1);
+        private static Gdk.Cursor _handCursor = new Gdk.Cursor(Gdk.Display.Default, Gdk.CursorType.Hand1);
 
         private IconSize _iconSize = IconSize.Menu;
         private string [] _iconNames = { "image-missing", Stock.MissingImage };
@@ -94,7 +94,7 @@ namespace Lite.Addins.GuiGtk3
 
         protected override bool OnEnterNotifyEvent(Gdk.EventCrossing evnt)
         {
-            _image.GdkWindow.Cursor = _handCursor;
+            _image.Window.Cursor = _handCursor;
             _isHovering = true;
             UpdateImage();
             return base.OnEnterNotifyEvent(evnt);
@@ -179,8 +179,7 @@ namespace Lite.Addins.GuiGtk3
 
             for(int i = 0; i < _iconNames.Length; i++) {
                 try {
-                    _normalPixbuf = RenderIcon(_iconNames[i], _iconSize, null)
-                        ?? theme.LoadIcon(_iconNames[i], width, 0);
+                    _normalPixbuf = theme.LoadIcon(GtkWidgets.IconName(_iconNames[i]), width, 0);
                     _activePixbuf = ColorShiftPixbuf(_normalPixbuf, 30);
                     break;
                 } catch {

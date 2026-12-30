@@ -111,7 +111,7 @@ namespace Lite.Addins.Gui
 
       // Improve the look of the headers
 
-      HBox tab = new HBox (false, 3);
+      Box tab = new Box (Orientation.Horizontal, 3);
       tab.PackStart (new Image (Gdk.Pixbuf.LoadFromResource ("plugin-22.png")), false, false, 0);
       _installedTabLabel = new Label (Catalog.GetString ("Installed"));
       tab.PackStart (_installedTabLabel, true, true, 0);
@@ -119,7 +119,7 @@ namespace Lite.Addins.Gui
       tab.ShowAll ();
       notebook.SetTabLabel (notebook.GetNthPage (0), tab);
 
-      tab = new HBox (false, 3);
+      tab = new Box (Orientation.Horizontal, 3);
       tab.PackStart (new Image (Gdk.Pixbuf.LoadFromResource ("plugin-update-22.png")), false, false, 0);
       _updatesTabLabel = new Label (Catalog.GetString ("Updates"));
       tab.PackStart (_updatesTabLabel, true, true, 0);
@@ -127,7 +127,7 @@ namespace Lite.Addins.Gui
       tab.ShowAll ();
       notebook.SetTabLabel (notebook.GetNthPage (1), tab);
 
-      tab = new HBox (false, 3);
+      tab = new Box (Orientation.Horizontal, 3);
       tab.PackStart (new Image (Gdk.Pixbuf.LoadFromResource ("update-16.png")), false, false, 0);
       _galleryTabLabel = new Label (Catalog.GetString ("Gallery"));
       tab.PackStart (_galleryTabLabel, true, true, 0);
@@ -160,12 +160,13 @@ namespace Lite.Addins.Gui
     void InsertFilterEntry ()
     {
       _filterEntry = new SearchEntry ();
-      _filterEntry.Entry.SetSizeRequest (200, _filterEntry.Entry.SizeRequest ().Height);
+      _filterEntry.Entry.SetSizeRequest (200, GtkWidgets.PreferredSize (_filterEntry.Entry).Height);
       _filterEntry.SizeAllocated += (o, args) => {
         RepositionFilter ();
       };
-      ActionArea.PackEnd (_filterEntry, false, false, 0);
-      var btnCloseBoxChild = ((Box.BoxChild)(ActionArea [btnClose]));
+      var actions = (Box)btnClose.Parent;
+      actions.PackEnd (_filterEntry, false, false, 0);
+      var btnCloseBoxChild = ((Box.BoxChild)(actions [btnClose]));
       btnCloseBoxChild.Position = 2;
       _filterEntry.Show ();
 
@@ -185,8 +186,9 @@ namespace Lite.Addins.Gui
 
     void RepositionFilter ()
     {
-      int w = _filterEntry.SizeRequest ().Width;
-      int h = _filterEntry.SizeRequest ().Height;
+      var size = GtkWidgets.PreferredSize (_filterEntry);
+      int w = size.Width;
+      int h = size.Height;
       var alloc = notebook.Allocation;
       _filterEntry.SetAllocation (new Gdk.Rectangle (alloc.Left + alloc.Width - 1 - w, alloc.Y, w, h));
     }
@@ -537,8 +539,8 @@ namespace Lite.Addins.Gui
         f.Name = Catalog.GetString ("All files");
         dlg.AddFilter (f);
 
-        dlg.AddButton (Gtk.Stock.Cancel, ResponseType.Cancel);
-        dlg.AddButton (Gtk.Stock.Open, ResponseType.Ok);
+        dlg.AddButton (Lite.Addins.Gui.GtkCatalog.GetString ("_Cancel"), ResponseType.Cancel);
+        dlg.AddButton (Lite.Addins.Gui.GtkCatalog.GetString ("_Open"), ResponseType.Ok);
         if (dlg.Run () != (int) Gtk.ResponseType.Ok)
           return;
         files = dlg.Filenames;

@@ -80,7 +80,7 @@ namespace Lite.Addins.GuiGtk3
       builder.Autoconnect (this);
       Add ((Box) builder.GetObject ("AddinInfoView"));
       AllowInstall = true;
-      _titleWidth = _labelName.SizeRequest ().Width;
+      _titleWidth = GtkWidgets.PreferredSize (_labelName).Width;
 
       HeaderBox hb = new HeaderBox (1,1,1,1);
       hb.Show ();
@@ -297,7 +297,7 @@ namespace Lite.Addins.GuiGtk3
           else if (missingDeps.Any ()) {
             _labelHeader.Markup = "<b><span color='black'>" + Catalog.GetString ("This extension package can't be loaded due to missing dependencies") + "</span></b>";
             _topHeaderBox.BackgroundColor = new Gdk.Color (255, 176, 0);
-            _imageHeader.SetFromStock (Gtk.Stock.DialogWarning, Gtk.IconSize.Menu);
+            _imageHeader.SetFromIconName ("dialog-warning", Gtk.IconSize.Menu);
             _topHeaderBox.Show ();
             missingDepsTxt = "";
             foreach (var mdep in missingDeps) {
@@ -394,22 +394,18 @@ namespace Lite.Addins.GuiGtk3
     protected override void OnRealized ()
     {
       base.OnRealized ();
-      HslColor gcol = _ebox.StyleContext.GetBackgroundColor (Gtk.StateFlags.Normal);
-      gcol.L -= 0.03;
-      _ebox.ModifyBg (Gtk.StateType.Normal, gcol);
-      _ebox2.ModifyBg (Gtk.StateType.Normal, gcol);
-      _scrolledwindow.ModifyBg (Gtk.StateType.Normal, gcol);
+      GtkWidgets.Background (_ebox, "shade(@theme_bg_color, 0.97)");
+      GtkWidgets.Background (_ebox2, "shade(@theme_bg_color, 0.97)");
+      GtkWidgets.Background (_scrolledwindow, "shade(@theme_bg_color, 0.97)");
       SetComponentsBg ();
     }
 
     void SetComponentsBg ()
     {
-      HslColor gcol = _ebox.StyleContext.GetBackgroundColor (Gtk.StateFlags.Normal);
-      //gcol.L -= 0.03;
       if (_titleIcon != null)
-        _titleIcon.ModifyBg (Gtk.StateType.Normal, gcol);
+        GtkWidgets.Background (_titleIcon, "shade(@theme_bg_color, 0.97)");
       foreach (var i in _previewImages)
-        i.ModifyBg (Gtk.StateType.Normal, gcol);
+        GtkWidgets.Background (i, "shade(@theme_bg_color, 0.97)");
     }
 
     protected virtual void OnUrlButtonClicked (object sender, System.EventArgs e)
@@ -429,7 +425,8 @@ namespace Lite.Addins.GuiGtk3
     {
       _image = new Gtk.Image ();
       Add (_image);
-      _image.SetAlignment (0.5f, 0f);
+      _image.Halign = Gtk.Align.Center;
+      _image.Valign = Gtk.Align.Start;
       Show ();
     }
 

@@ -35,7 +35,7 @@ namespace Lite.Addins.Gui
   [System.ComponentModel.ToolboxItem(true)]
   class SearchEntry : EventBox
   {
-    HBox _box = new HBox ();
+    Box _box = new Box (Orientation.Horizontal, 0);
     Gtk.Entry _entry = new Gtk.Entry ();
     HoverImageButton _iconFind;
     HoverImageButton _iconClean;
@@ -47,9 +47,9 @@ namespace Lite.Addins.Gui
       _entry.HasFrame = false;
       _box.PackStart (_entry, true, true, 0);
 
-      _iconFind = new HoverImageButton (IconSize.Menu, Gtk.Stock.Find);
+      _iconFind = new HoverImageButton (IconSize.Menu, "edit-find");
       _box.PackStart (_iconFind, false, false, 0);
-      _iconClean = new HoverImageButton (IconSize.Menu, Gtk.Stock.Clear);
+      _iconClean = new HoverImageButton (IconSize.Menu, "edit-clear");
       _box.PackStart (_iconClean, false, false, 0);
       _box.BorderWidth = 1;
 
@@ -59,8 +59,9 @@ namespace Lite.Addins.Gui
       hbox.Add (_box);
       Add (hbox);
 
-      UpdateStyle ();
-      _entry.StyleSet += UpdateStyle;
+      GtkWidgets.Background (this, "@theme_base_color");
+      GtkWidgets.Background (_iconClean, "@theme_base_color");
+      GtkWidgets.Background (_iconFind, "@theme_base_color");
 
       _iconClean.BorderWidth = 1;
       _iconFind.BorderWidth = 1;
@@ -93,10 +94,7 @@ namespace Lite.Addins.Gui
         return this._entry;
       }
       set {
-        if (_entry != null)
-          _entry.StyleSet -= UpdateStyle;
         _entry = value;
-        _entry.StyleSet += UpdateStyle;
       }
     }
 
@@ -127,21 +125,6 @@ namespace Lite.Addins.Gui
           return false;
         });
       }
-    }
-
-    void UpdateStyle (object o = null, StyleSetArgs args = null)
-    {
-      if (_entry != null) {
-        OverrideBackgroundColor (StateFlags.Normal, _entry.StyleContext.GetBackgroundColor (StateFlags.Normal));
-        _iconClean.OverrideBackgroundColor (StateFlags.Normal, _entry.StyleContext.GetBackgroundColor (StateFlags.Normal));
-        _iconFind.OverrideBackgroundColor (StateFlags.Normal, _entry.StyleContext.GetBackgroundColor (StateFlags.Normal));
-      }
-    }
-
-    protected override void OnRealized ()
-    {
-      base.OnRealized ();
-      UpdateStyle ();
     }
   }
 }

@@ -133,7 +133,7 @@ namespace Lite.Addins.Gui
       if (GradientBackround && width > 0 && height > 0) {
         HslColor color = _customColor;
         if (!_useCustomColor)
-          color = (Parent ?? this).StyleContext.GetBackgroundColor (StateFlags.Normal);
+          color = GtkWidgets.ThemeColor (Parent ?? this, "theme_bg_color");
 
         using (var gradient = new Cairo.LinearGradient (0, 0, 0, height)) {
           gradient.AddColorStop (0, (Cairo.Color)color);
@@ -146,7 +146,7 @@ namespace Lite.Addins.Gui
       }
 
       bool handled = base.OnDrawn (context);
-      var border = (Parent ?? this).StyleContext.GetBorderColor (StateFlags.Normal);
+      var border = GtkWidgets.ThemeColor (Parent ?? this, "borders");
       context.SetSourceRGBA (border.Red, border.Green, border.Blue, border.Alpha);
       context.Rectangle (0, 0, width, _topMargin);
       context.Rectangle (0, height - _bottomMargin, width, _bottomMargin);

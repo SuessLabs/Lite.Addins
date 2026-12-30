@@ -14,7 +14,9 @@ namespace TextEditor
 
     public override Gtk.ToolItem GetToolItem ()
     {
-      Gtk.ToolButton but = new Gtk.ToolButton (_icon);
+      var but = new Gtk.ToolButton (null, Gtk.Stock.Lookup (_icon).Label) {
+        IconName = Lite.Addins.GtkWidgets.IconName (_icon)
+      };
       but.Clicked += OnClicked;
       return but;
     }
