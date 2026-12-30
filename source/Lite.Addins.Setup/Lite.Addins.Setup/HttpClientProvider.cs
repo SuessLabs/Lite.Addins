@@ -57,6 +57,7 @@ namespace Lite.Addins.Setup
         return _httpClientFactory.Invoke (uri);
 
       var handler = new HttpClientHandler {
+        CheckCertificateRevocationList = true,
         AutomaticDecompression = DecompressionMethods.Deflate | DecompressionMethods.GZip
       };
       return new HttpClient (handler);

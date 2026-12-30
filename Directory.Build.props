@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <LangVersion>latest</LangVersion>
+    <WarningsAsErrors>$(WarningsAsErrors);CS0612;CS0618;SYSLIB0014</WarningsAsErrors>
     <!-- Major.Minor.Build.Revision -->
     <LiteAddinsPackageVersion>1.5.1.13</LiteAddinsPackageVersion>
     <!-- Distributable projects opt in by importing Package.props. -->

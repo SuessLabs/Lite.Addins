@@ -28,6 +28,7 @@ using System;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Lite.Addins.Setup
@@ -38,12 +39,12 @@ namespace Lite.Addins.Setup
 
     public abstract Stream Stream { get; }
 
-    public static Task<DownloadFileRequest> DownloadFile(string url, bool noCache)
+    public static Task<DownloadFileRequest> DownloadFile(string url, bool noCache, CancellationToken token = default)
     {
       if (HttpClientProvider.HasCustomCreation || !WebRequestHelper.HasCustomRequestHandler)
-        return HttpClientDownloadFileRequest.Create(url, noCache);
+        return HttpClientDownloadFileRequest.Create(url, noCache, token);
 
-      return WebRequestDownloadFileRequest.Create(url, noCache);
+      return WebRequestDownloadFileRequest.Create(url, noCache, token);
     }
 
     public abstract void Dispose();
@@ -57,7 +58,7 @@ namespace Lite.Addins.Setup
 
     public override int ContentLength
     {
-      get { return (int)_response.Content.Headers.ContentLength; }
+      get { return (int)Math.Min(_response.Content.Headers.ContentLength ?? -1, int.MaxValue); }
     }
 
     public override Stream Stream
@@ -65,26 +66,38 @@ namespace Lite.Addins.Setup
       get { return _stream; }
     }
 
-    public static Task<DownloadFileRequest> Create(string url, bool noCache)
+    public static Task<DownloadFileRequest> Create(string url, bool noCache, CancellationToken token = default)
     {
       // Use Task.Run to avoid hanging the UI thread when waiting for the GetAsync method to return
       // with the response for an .mpack file download.
       return Task.Run<DownloadFileRequest>(async () =>
       {
         var client = HttpClientProvider.CreateHttpClient(url);
-        if (noCache)
-          client.DefaultRequestHeaders.Add("Pragma", "no-cache");
-
-        var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
-        var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-
-        return new HttpClientDownloadFileRequest
+        HttpResponseMessage response = null;
+        try
         {
-          _client = client,
-          _response = response,
-          _stream = stream
-        };
-      });
+          using var request = new HttpRequestMessage(HttpMethod.Get, url);
+          if (noCache)
+            request.Headers.Pragma.ParseAdd("no-cache");
+
+          response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token)
+            .ConfigureAwait(false);
+          response.EnsureSuccessStatusCode();
+          var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+          return new HttpClientDownloadFileRequest
+          {
+            _client = client,
+            _response = response,
+            _stream = stream
+          };
+        }
+        catch
+        {
+          response?.Dispose();
+          client.Dispose();
+          throw;
+        }
+      }, token);
     }
 
     public override void Dispose()
@@ -110,15 +123,17 @@ namespace Lite.Addins.Setup
       get { return _stream; }
     }
 
-    public static Task<DownloadFileRequest> Create(string url, bool noCache)
+    public static Task<DownloadFileRequest> Create(string url, bool noCache, CancellationToken token = default)
     {
       var response = WebRequestHelper.GetResponse(
+#pragma warning disable SYSLIB0014 // Existing proxy callbacks require an HttpWebRequest factory.
         () => (HttpWebRequest)WebRequest.Create(url),
+#pragma warning restore SYSLIB0014
         r =>
         {
           if (noCache)
             r.Headers["Pragma"] = "no-cache";
-        }
+        }, token
       );
 
       var request = new WebRequestDownloadFileRequest
