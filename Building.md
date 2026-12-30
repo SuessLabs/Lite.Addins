@@ -22,9 +22,8 @@ The Windows Forms sample targets `net10.0-windows` and runs on Windows.
 ## Publishing NuGet packages
 
 GitHub Actions builds, tests, and publishes all packable projects to NuGet.org
-when a pull request is merged into `develop`. Add an Actions secret named
-`NUGET_API_KEY` with permission to push all of the project's packages. The
-`develop` branch rules must allow the workflow's `GITHUB_TOKEN` to push the
+when a pull request is merged into `develop`.
+The `develop` branch rules must allow the workflow's `GITHUB_TOKEN` to push the
 version commit to `Directory.Packages.props`.
 
 Every merge increments `Revision` in `Major.Minor.Build.Revision`. Add one of
@@ -33,10 +32,12 @@ From `1.5.1.13`, the next package version would be:
 
 | Pull request label | Package version | Version change |
 | --- | --- | --- |
-| No release label | `1.5.1.14-pre` | Increment revision |
-| `release:minor` | `1.6.0.14` | Increment minor and reset build |
-| `release:major` | `2.0.0.14` | Increment major and reset minor and build |
+| No release label   | `1.5.1.14-pre` | Increment revision |
+| `release:revision` | `1.5.1.14`     | Increment revision and publish a stable version |
+| `release:minor`    | `1.6.0.14`     | Increment minor and reset build |
+| `release:major`    | `2.0.0.14`     | Increment major and reset minor and build |
 
-`release:major` takes precedence when both labels are present. The committed
+When multiple release labels are present, `release:major` takes precedence over
+`release:minor`, which takes precedence over `release:revision`. The committed
 version has four numeric components. The workflow adds `-pre` when packing a
 prerelease. Rerun a failed workflow to retry publishing the same version.

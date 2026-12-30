@@ -59,14 +59,25 @@ for ($attempt = 1; $attempt -le 5; $attempt++) {
   $current = [version] $match[0].Groups[1].Value
   $revision = $current.Revision + 1
   $suffix = ''
-  if ($labels -contains 'release:major') {
+
+  # Auto-versioning based on GitHub label
+  if ($labels -contains 'release:major')
+  {
     $next = "$($current.Major + 1).0.0.$revision"
-  } elseif ($labels -contains 'release:minor') {
-    $next = "$($current.Major).$($current.Minor + 1).0.$revision"
-  } else {
-    $next = "$($current.Major).$($current.Minor).$($current.Build).$revision"
-    $suffix = '-pre'
   }
+  elseif ($labels -contains 'release:minor')
+  {
+    $next = "$($current.Major).$($current.Minor + 1).0.$revision"
+  }
+  else
+  {
+    $next = "$($current.Major).$($current.Minor).$($current.Build).$revision"
+    if ($labels -notcontains 'release:revision')
+    {
+      $suffix = '-pre'
+    }
+  }
+
   $packageVersion = "$next$suffix"
 
   $newProps = $versionElement.Replace($props, "<LiteAddinsPackageVersion>$next</LiteAddinsPackageVersion>")
@@ -82,6 +93,7 @@ for ($attempt = 1; $attempt -le 5; $attempt++) {
   git push origin "HEAD:$branch"
   $pushed = $LASTEXITCODE -eq 0
   $PSNativeCommandUseErrorActionPreference = $true
+
   if ($pushed) {
     Write-PackageVersion $packageVersion
     return
