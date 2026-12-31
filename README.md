@@ -9,6 +9,22 @@ from simple extension requirements to complex add-in architectures. It is
 integrated with the [Zero IDE](https://github.com/SuessLabs/Zero.Ide)
 for the _Zero programming language_.
 
+## Packages
+
+List of NuGet package releases
+
+| Package | Latest | Pre-Releases |
+| -- | -- | -- |
+| Lite.Addins | ![NuGet Version](https://img.shields.io/nuget/v/Lite.Addins?label=latest) | ![NuGet Version](https://img.shields.io/nuget/vpre/Lite.Addins?label=-pre&color=orange) |
+| Lite.Addins.UtilTool | ![NuGet Version](https://img.shields.io/nuget/v/Lite.Addins.UtilTool?label=latest) | ![NuGet Version](https://img.shields.io/nuget/vpre/Lite.Addins.UtilTool?label=-pre&color=orange) |
+| Lite.Addins.Setup | ![NuGet Version](https://img.shields.io/nuget/v/Lite.Addins.Setup?label=latest) | ![NuGet Version](https://img.shields.io/nuget/vpre/Lite.Addins.Setup?label=-pre&color=orange) |
+| Lite.Addins.Gui | ![NuGet Version](https://img.shields.io/nuget/v/Lite.Addins.Gui?label=latest) | ![NuGet Version](https://img.shields.io/nuget/vpre/Lite.Addins.Gui?label=-pre&color=orange) |
+| Lite.Addins.GuiGtk3 | ![NuGet Version](https://img.shields.io/nuget/v/Lite.Addins.GuiGtk3?label=latest) | ![NuGet Version](https://img.shields.io/nuget/vpre/Lite.Addins.GuiGtk3?label=-pre&color=orange) |
+
+_As of v1.5.1.x, the [Lite.Addins.CecilReflector](https://www.nuget.org/packages/Lite.Addins.CecilReflector) package has been deprecated. Lite.Addins no longer requires 3rd-party Mono.Cecil. Fully independenty now!_
+
+## Features
+
 The main features of [Lite.Addins](https://github.com/SuessLabs/Lite.Addins) are:
 
 * Support for add-in hierarchies, where add-ins may depend on other add-ins.
