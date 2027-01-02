@@ -71,6 +71,20 @@ addin-util pack ./examples/HelloWorld/bin/HelloWorldAddin.dll
 
 See the [wiki guide to packaging, installing and listing add-ins](https://github.com/SuessLabs/Lite.Addins/wiki/Creating-and-Managing-Add-in-Packages).
 
+## Publish packages from a separate release host
+
+The two-argument `BuildRepository` keeps relative package links. To point at public release assets, supply a callback that maps each local archive to its HTTPS URL. Return `null` for any archive that should keep its relative link.
+
+```csharp
+var release = new Uri("https://github.com/owner/project/releases/download/v1.0.0/");
+setup.BuildRepository(monitor, stagingDirectory,
+  file => new Uri(release, Uri.EscapeDataString(Path.GetFileName(file))));
+```
+
+Build from the exact release files. The builder records their SHA-256 digests in the `PackageSha256` header property. For externally hosted archives, publish the generated indexes and support files and omit the corresponding `.mpack` files.
+
+The installer verifies supplied checksums before extraction. Legacy repositories without checksums still work. Clients that download packages themselves can call `PackageIntegrity.Verify(path, entry.Addin, requireChecksum: true)` before opening an archive to require a digest from a trusted feed.
+
 ## Create an extension point and an add-in
 
 In a console host, mark an interface with `[TypeExtensionPoint]` to define

@@ -126,7 +126,20 @@ namespace Lite.Addins.Setup
         throw new InstallException ("The addin " + _info.Name + " v" + _info.Version + " is already installed.");
 
       if (_url != null)
+      {
         _packFile = service.DownloadFile (monitor, _url);
+
+        try
+        {
+          PackageIntegrity.Verify (_packFile, _info);
+        }
+        catch
+        {
+          // Failed preparations never reach EndInstall.
+          File.Delete (_packFile);
+          throw;
+        }
+      }
 
       _tempFolder = CreateTempFolder ();
 

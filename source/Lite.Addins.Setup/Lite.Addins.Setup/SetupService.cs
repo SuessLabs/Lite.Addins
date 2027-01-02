@@ -663,7 +663,14 @@ public class SetupService
   /// <param name="statusMonitor">Progress monitor where to show progress status.</param>
   /// <param name="path">Path to the directory that contains the add-ins and that is going to be published.</param>
   /// <remarks>This method generates the index files required to publish a directory as an online repository of add-ins.</remarks>
-  public void BuildRepository(IProgressStatus statusMonitor, string path)
+  public void BuildRepository(IProgressStatus statusMonitor, string path) =>
+    BuildRepository(statusMonitor, path, null);
+
+  /// <summary>Builds a repository with checksums and optional external HTTPS package locations.</summary>
+  /// <param name="statusMonitor">Receives build progress.</param>
+  /// <param name="path">Directory containing the packages to index.</param>
+  /// <param name="packageUri">Maps a local package path to its public URL. Return null to keep a relative URL.</param>
+  public void BuildRepository(IProgressStatus statusMonitor, string path, Func<string, Uri> packageUri)
   {
     string mainPath = Path.Combine(path, "main.mrep");
     var allAddins = new List<PackageRepositoryEntry>();
@@ -672,13 +679,13 @@ public class SetupService
     rootrep ??= new Repository();
 
     IProgressMonitor monitor = ProgressStatusMonitor.GetProgressMonitor(statusMonitor);
-    BuildRepository(monitor, rootrep, path, "root.mrep", allAddins);
+    BuildRepository(monitor, rootrep, path, "root.mrep", allAddins, packageUri);
     AddinStore.WriteObject(mainPath, rootrep);
     GenerateIndexPage(rootrep, allAddins, path);
     monitor.Log.WriteLine("Updated main.mrep");
   }
 
-  private void BuildRepository(IProgressMonitor monitor, Repository rootrep, string rootPath, string relFilePath, List<PackageRepositoryEntry> allAddins)
+  private void BuildRepository(IProgressMonitor monitor, Repository rootrep, string rootPath, string relFilePath, List<PackageRepositoryEntry> allAddins, Func<string, Uri> packageUri)
   {
     DateTime lastModified = DateTime.MinValue;
 
@@ -698,13 +705,26 @@ public class SetupService
     bool modified = false;
 
     monitor.Log.WriteLine("Checking directory: " + mainPath);
+    var urls = new HashSet<string>(StringComparer.Ordinal);
+
+    // Index each archive by its published URL while hashing the local bytes.
     foreach (string file in Directory.EnumerateFiles(mainPath, "*.mpack"))
     {
       DateTime date = File.GetLastWriteTime(file);
       string fname = Path.GetFileName(file);
-      PackageRepositoryEntry entry = (PackageRepositoryEntry)mainrep.FindEntry(fname);
+      var external = packageUri?.Invoke(file);
+      if (external != null && (!external.IsAbsoluteUri || external.Scheme != Uri.UriSchemeHttps))
+        throw new ArgumentException("External package URLs must use HTTPS.", nameof(packageUri));
 
-      if (entry != null && date > rootLastModified)
+      string url = external?.AbsoluteUri ?? fname;
+      if (!urls.Add(url))
+        throw new InvalidDataException($"Duplicate package URL: {url}");
+
+      string hash = PackageIntegrity.ComputeSha256(file);
+      PackageRepositoryEntry entry = (PackageRepositoryEntry)mainrep.FindEntry(url);
+
+      if (entry != null && (date > rootLastModified ||
+          entry.Addin.Properties.GetPropertyValue(PackageIntegrity.Sha256Property) != hash))
       {
         mainrep.RemoveEntry(entry);
         DeleteSupportFiles(supportFileDir, entry.Addin);
@@ -716,9 +736,11 @@ public class SetupService
         entry = new PackageRepositoryEntry();
         AddinPackage p = (AddinPackage)Package.FromFile(file);
         entry.Addin = (AddinInfo)p.Addin;
-        entry.Url = fname;
+        entry.Url = url;
+        entry.Addin.Properties.RemoveAll(property => property.Name == PackageIntegrity.Sha256Property);
         entry.Addin.Properties.SetPropertyValue("DownloadSize", new FileInfo(file).Length.ToString());
         ExtractSupportFiles(supportFileDir, file, entry.Addin);
+        entry.Addin.Properties.SetPropertyValue(PackageIntegrity.Sha256Property, hash);
         mainrep.AddEntry(entry);
         modified = true;
         monitor.Log.WriteLine("Added addin: " + fname);
@@ -728,9 +750,11 @@ public class SetupService
     }
 
     var toRemove = new List<PackageRepositoryEntry>();
+
+    // Remove obsolete entries by URL, including external URLs without a local filename.
     foreach (PackageRepositoryEntry entry in mainrep.Addins)
     {
-      if (!File.Exists(Path.Combine(mainPath, entry.Url)))
+      if (!urls.Contains(entry.Url))
       {
         toRemove.Add(entry);
         modified = true;
@@ -771,7 +795,7 @@ public class SetupService
       if (Path.GetFileName(dir) == AddinFilesDir)
         continue;
       string based = dir.Substring(rootPath.Length + 1);
-      BuildRepository(monitor, rootrep, rootPath, Path.Combine(based, "main.mrep"), allAddins);
+      BuildRepository(monitor, rootrep, rootPath, Path.Combine(based, "main.mrep"), allAddins, packageUri);
     }
   }
 
