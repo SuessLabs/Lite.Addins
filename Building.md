@@ -9,11 +9,12 @@ the unit tests, and create local NuGet packages in `publish/`.
 * Use `-PackageVersion 1.5.0.2` to override the version for one run
 * Use `-Configuration Debug` for a debug build.
 
-To build and test without creating packages, run these commands.
+## Pull request checks
 
-* Run `dotnet build Lite.Addins.slnx`.
-* Run the tests with `dotnet test tests/UnitTests/UnitTests.csproj --no-build` after building the solution
-  * Also builds the add-ins used by the tests.
+The **Lite.Addins unit tests** check runs when a pull request opens, reopens or
+receives new commits. It builds the full solution, including the fixture add-ins,
+and runs the unit tests on Windows without creating or publishing packages.
+Run `./build.ps1 -SkipPack` locally to repeat the check.
 
 Both GUI projects use [GtkSharp 3](https://github.com/gtksharp/gtksharp) and require the native GTK 3 runtime when launched; (_not, [GLibSharp's](https://github.com/glibsharp/gtksharp)_).
 See the [GTK installation documentation](https://www.gtk.org/docs/installations/).

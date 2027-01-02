@@ -1,4 +1,5 @@
 
+
 using System;
 using System.IO;
 using NUnit.Framework;
@@ -11,20 +12,38 @@ using System.Collections.Generic;
 
 namespace UnitTests
 {
+  /// <summary>Exercises extension reads and notifications during concurrent registry changes.</summary>
   [TestFixture ()]
   public class TestMultiThreading: TestBase
   {
+    const int WorkerCount = 50;
+    const string HelloWorld = "SimpleApp.HelloWorldExtension";
+    const string FileContent = "SimpleApp.FileContentExtension";
+    const string Writers = "/SimpleApp/Writers";
+    const string ConditionedWriters = "/SimpleApp/ConditionedWriters";
+    const string InitialCondition = "res";
+
+    /// <summary>Initializes the shared test registry and its condition.</summary>
     public override void Setup ()
     {
       base.Setup ();
-      GlobalInfoCondition.Value = "res";
+      GlobalInfoCondition.Value = InitialCondition;
     }
 
+    /// <summary>Restore the shared fixture after all workers exit, including on assertion failures.</summary>
+    [TearDown]
+    public void RestoreRegistry ()
+    {
+      AddinManager.Registry.GetAddin (HelloWorld).Enabled = true;
+      AddinManager.Registry.GetAddin (FileContent).Enabled = true;
+      GlobalInfoCondition.Value = InitialCondition;
+    }
+
+    /// <summary>Checks that all readers observe condition changes.</summary>
     [Test]
     public void ChildConditionAttributeMultithread ()
     {
-      int threads = 50;
-      using var testData = new TestData(threads);
+      using var testData = new TestData();
 
       GlobalInfoCondition.Value = "";
 
@@ -45,29 +64,30 @@ namespace UnitTests
       }
     }
 
+    /// <summary>Polls writers in the default context.</summary>
     void RunChildConditionAttributeTest (int index, TestData data)
     {
       while (!data.Stopped) {
-        var writers = AddinManager.GetExtensionObjects<IWriter> ("/SimpleApp/ConditionedWriters");
-        data.Counters [index] = writers.Length;
+        var writers = AddinManager.GetExtensionObjects<IWriter> (ConditionedWriters);
+        data.ReportRead(index, writers.Length);
       }
     }
 
+    /// <summary>Checks the writer count after disabling each add-in.</summary>
     [Test]
     public void EnableDisableMultithread ()
     {
-      int threads = 50;
       int steps = 20;
 
-      using var testData = new TestData (threads);
+      using var testData = new TestData();
 
       testData.StartThreads ((index, data) => {
         while (!data.Stopped) {
           LoadAll(AddinManager.GetExtensionNodes<ItemSetNode>("/SimpleApp/ItemTree"));
-          var writers = AddinManager.GetExtensionObjects<IWriter> ("/SimpleApp/Writers");
-          testData.Counters [index] = writers.Length;
+          var writers = AddinManager.GetExtensionObjects<IWriter> (Writers);
+          data.ReportRead(index, writers.Length);
         }
-        testData.Counters[index] = 0;
+        data.Report(index, 0);
       });
 
       for (int n = 0; n < steps; n++) {
@@ -75,12 +95,12 @@ namespace UnitTests
 
         testData.CheckCounters (4, 10000);
 
-        var ainfo1 = AddinManager.Registry.GetAddin ("SimpleApp.HelloWorldExtension");
+        var ainfo1 = AddinManager.Registry.GetAddin (HelloWorld);
         ainfo1.Enabled = false;
 
         testData.CheckCounters (3, 10000);
 
-        var ainfo2 = AddinManager.Registry.GetAddin ("SimpleApp.FileContentExtension");
+        var ainfo2 = AddinManager.Registry.GetAddin (FileContent);
         ainfo2.Enabled = false;
 
         testData.CheckCounters (2, 10000);
@@ -93,16 +113,18 @@ namespace UnitTests
       testData.CheckCounters(0, 10000);
     }
 
+    /// <summary>Loads all nested items to exercise concurrent tree traversal.</summary>
     void LoadAll(IEnumerable<ExtensionNode> nodes)
     {
+      // <summary>Force lazy child nodes to load while writers are being toggled.</summary>
       foreach (var n in nodes.OfType<ItemSetNode>())
         LoadAll(n.GetChildNodes());
     }
 
+    /// <summary>Checks notification counts while workers toggle add-ins concurrently.</summary>
     [Test]
     public void EventsMultithread()
     {
-      int threads = 50;
 
       int totalAdded = 0;
       int totalRemoved = 0;
@@ -110,7 +132,7 @@ namespace UnitTests
       int minCount = 0;
       int maxCount = 0;
 
-      var node = AddinManager.GetExtensionNode("/SimpleApp/Writers");
+      var node = AddinManager.GetExtensionNode(Writers);
 
       nodesCount = 0;
 
@@ -140,10 +162,10 @@ namespace UnitTests
       totalAdded = 0;
       totalRemoved = 0;
 
-      var ainfo1 = AddinManager.Registry.GetAddin("SimpleApp.HelloWorldExtension");
-      var ainfo2 = AddinManager.Registry.GetAddin("SimpleApp.FileContentExtension");
+      var ainfo1 = AddinManager.Registry.GetAddin(HelloWorld);
+      var ainfo2 = AddinManager.Registry.GetAddin(FileContent);
 
-      using var enablers = new TestData(threads);
+      using var enablers = new TestData();
 
       enablers.StartThreads((index, data) =>
       {
@@ -160,10 +182,9 @@ namespace UnitTests
             case 3: ainfo2.Enabled = true; break;
           }
         }
-        data.Counters[index] = 1;
+        data.Report(index, 1);
       });
 
-      // Wait for the threads to do the work. 5 seconds should be enough
       enablers.CheckCounters(1, 100000);
 
       // Go back to the initial status
@@ -180,11 +201,11 @@ namespace UnitTests
       Assert.That(maxCount, Is.AtMost(4));
     }
 
+    /// <summary>Checks that condition changes reach every extension context.</summary>
     [Test]
     public void ChildConditionWithContextMultithread ()
     {
-      int threads = 50;
-      using var testData = new TestData (threads);
+      using var testData = new TestData();
 
       GlobalInfoCondition.Value = "";
 
@@ -202,52 +223,74 @@ namespace UnitTests
       }
     }
 
+    /// <summary>Polls writers in a worker-specific extension context.</summary>
     void RunChildConditionWithContextMultithread (int index, TestData data)
     {
       var ctx = AddinManager.CreateExtensionContext ();
-      var writers = ctx.GetExtensionNode ("/SimpleApp/ConditionedWriters");
+      var writers = ctx.GetExtensionNode (ConditionedWriters);
       while (!data.Stopped) {
-        data.Counters [index] = writers.GetChildNodes().Count;
+        data.ReportRead(index, writers.GetChildNodes().Count);
       }
     }
 
-    class TestData: IDisposable
+    /// <summary>Publishes each worker's latest observation and stops workers before fixture cleanup.</summary>
+    sealed class TestData : IDisposable
     {
-      int _numThreads;
+      readonly Thread[] _workers = new Thread[WorkerCount];
+      readonly int[] _counters = new int[WorkerCount];
+      public volatile bool Stopped;
 
-      public bool Stopped;
-      public int [] Counters;
+      /// <summary>Publishes one worker's result to the test thread.</summary>
+      public void Report(int index, int value) => Volatile.Write(ref _counters[index], value);
 
-      public TestData (int numThreads)
+      /// <summary>Pause between reads so 50 busy readers cannot starve the writer on small runners.</summary>
+      public void ReportRead(int index, int value)
       {
-        this._numThreads = numThreads;
-        Counters = new int [numThreads];
+        Report(index, value);
+        Thread.Sleep(1);
       }
 
-      public void CheckCounters (int expectedResult, int timeout)
+      /// <summary>Waits for every worker to observe the expected count before the next change.</summary>
+      public void CheckCounters(int expectedResult, int timeout)
       {
-        var sw = Stopwatch.StartNew ();
+        var sw = Stopwatch.StartNew();
+        int pending;
         do {
-          if (Counters.All (c => c == expectedResult))
+          pending = 0;
+          while (pending < WorkerCount && Volatile.Read(ref _counters[pending]) == expectedResult)
+            pending++;
+          if (pending == WorkerCount)
             return;
-          Thread.Sleep (10);
+          Thread.Sleep(10);
         } while (sw.ElapsedMilliseconds < timeout);
 
-        Assert.Fail ("Expected " + expectedResult);
+        Assert.Fail($"Worker {pending} expected {expectedResult}, observed {Volatile.Read(ref _counters[pending])} after {timeout} ms.");
       }
 
-      public void Dispose ()
+      /// <summary>Stops and joins all started workers even when a check times out.</summary>
+      public void Dispose()
       {
         Stopped = true;
+        var timer = Stopwatch.StartNew();
+        const int shutdownTimeout = 10000;
+        // <summary>Wait for active readers before the next test resets shared state.</summary>
+        foreach (var worker in _workers)
+        {
+          int remaining = Math.Max(0, shutdownTimeout - (int)timer.ElapsedMilliseconds);
+          if (worker != null && !worker.Join(remaining))
+            Assert.Fail("Worker failed to stop before fixture cleanup.");
+        }
       }
 
-      public void StartThreads (Action<int, TestData> threadAction)
+      /// <summary>Starts dedicated workers with an unset count until their first observation.</summary>
+      public void StartThreads(Action<int, TestData> threadAction)
       {
-        for (int n = 0; n < _numThreads; n++) {
-          Counters [n] = -1;
+        Array.Fill(_counters, -1);
+        for (int n = 0; n < WorkerCount; n++) {
           var index = n;
-          var t = new Thread (() => threadAction(index, this));
-          t.Start ();
+          var worker = new Thread(() => threadAction(index, this)) { IsBackground = true };
+          worker.Start();
+          _workers[n] = worker;
         }
       }
     }

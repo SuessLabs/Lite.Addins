@@ -1,0 +1,32 @@
+name: Pull request checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lite-addins-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    name: Lite.Addins unit tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+
+      - name: Build solution and run unit tests
+        shell: pwsh
+        env:
+          SkipGtkInstall: 'True'
+        run: ./build.ps1 -SkipPack
