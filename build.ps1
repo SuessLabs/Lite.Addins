@@ -2,7 +2,8 @@
 param(
   [ValidateSet('Release', 'Debug')]
   [string] $Configuration = 'Release',
-  [string] $PackageVersion
+  [string] $PackageVersion,
+  [switch] $SkipPack
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,8 +26,10 @@ try {
   Invoke-DotNetBuildStep build Lite.Addins.slnx @options
   Invoke-DotNetBuildStep test tests/UnitTests/UnitTests.csproj --no-build @options
 
-  Invoke-DotNetBuildStep pack Lite.Addins.slnx --no-build @options
-  Write-Host "Local packages created in $(Join-Path $PSScriptRoot 'publish')"
+  if (!$SkipPack) {
+    Invoke-DotNetBuildStep pack Lite.Addins.slnx --no-build @options
+    Write-Host "Local packages created in $(Join-Path $PSScriptRoot 'publish')"
+  }
 }
 finally {
   Pop-Location
